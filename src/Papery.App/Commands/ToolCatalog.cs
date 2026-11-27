@@ -38,7 +38,7 @@ public sealed record ToolInfo(string Key, string Name, string Description, strin
         ToolFamily.Size => Color.FromArgb(255, 0x2A, 0x9D, 0x8F),    // teal
         ToolFamily.Markup => Color.FromArgb(255, 0xE0, 0x8E, 0x1F),  // amber
         ToolFamily.Edit => Color.FromArgb(255, 0x8E, 0x5B, 0xB5),    // plum
-        ToolFamily.Sign => Color.FromArgb(255, 0xE5, 0x53, 0x3D),    // coral
+        ToolFamily.Sign => Color.FromArgb(255, 0x5B, 0x6C, 0xE0),    // indigo
         ToolFamily.Convert => Color.FromArgb(255, 0x4E, 0x9A, 0x6B), // sage
         _ => Color.FromArgb(255, 0x6B, 0x7A, 0x8F),                  // slate (protect)
     };
@@ -55,7 +55,7 @@ internal static class ToolCatalog
         new("crop", "Crop & resize", "Trim margins, change size", "", ToolFamily.Pages, IsPro: true, IsBuilt: true),
         new("compress", "Compress", "Smaller files to share", "", ToolFamily.Size, IsPro: true, IsBuilt: true),
         new("filters", "Filters", "Make scans look better", "\uE790", ToolFamily.Size, IsPro: true, IsBuilt: true),
-        new("annotate", "Highlight & comment", "Mark up and add notes", "", ToolFamily.Markup, IsPro: false, IsBuilt: true),
+        new("annotate", "Highlight", "Mark up and add notes", "", ToolFamily.Markup, IsPro: false, IsBuilt: true),
         new("draw", "Draw & stamp", "Pen, shapes and stamps", "", ToolFamily.Markup, IsPro: true, IsBuilt: true),
         new("edit", "Edit", "Text, images, page numbers", "", ToolFamily.Edit, IsPro: true, IsBuilt: true),
         new("fill", "Fill forms", "Type into any form", "", ToolFamily.Sign, IsPro: false, IsBuilt: true),

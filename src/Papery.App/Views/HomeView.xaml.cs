@@ -55,7 +55,8 @@ public sealed partial class HomeView : UserControl
     private const int MaxSearchHits = 8;
 
     // The six jobs people most often arrive with, shown large. Everything else is in the groups below.
-    private static readonly string[] Popular = ["edit", "sign", "merge", "compress", "organise", "pdf-to-word"];
+    // What people most often come to do. The free everyday jobs lead, so a first look isn't a row of locks.
+    private static readonly string[] Popular = ["sign", "fill", "annotate", "merge", "compress", "pdf-to-word"];
 
     // The four groups of "all tools", in reading order. A tool not named here falls into a group by its family.
     private static readonly string[][] Groups =
@@ -133,7 +134,7 @@ public sealed partial class HomeView : UserControl
             AppServices.ViewState.RecentFilesChanged += OnRecentFilesChanged;
             AppServices.Pro.Changed += OnProChanged;
             RefreshTools();
-            OpenButton.Focus(FocusState.Programmatic);
+            SearchBox.Focus(FocusState.Programmatic); // type what you want to do straight away
             if (!_entranceDone)
             {
                 _entranceDone = true;

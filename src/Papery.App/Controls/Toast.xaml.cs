@@ -36,9 +36,8 @@ public sealed partial class Toast : UserControl
         ActionButton.Visibility = actionText != null && action != null ? Visibility.Visible : Visibility.Collapsed;
 
         Visibility = Visibility.Visible;
-        Motion.SlideTo(this, 24, 0, 1); // start just below, invisible...
-        Motion.SlideTo(this, 0, 1);     // ...then slide up and fade in
-        Motion.Pop(IconCircle, 1.25f);
+        Motion.SlideTo(this, 0, 0, 1); // start invisible...
+        Motion.SlideTo(this, 0, 1);    // ...then fade in where it stands: nothing slides or bounces
 
         // Narrator reads the message without moving focus.
         FrameworkElementAutomationPeer.FromElement(MessageText)?.RaiseNotificationEvent(
@@ -53,7 +52,7 @@ public sealed partial class Toast : UserControl
     {
         _hideTimer.Stop();
         int shown = _shownCount;
-        Motion.SlideTo(this, 24, 0, 180);
+        Motion.SlideTo(this, 0, 0, 180);
         DispatcherQueue.TryEnqueue(async () =>
         {
             await Task.Delay(Motion.Enabled ? 200 : 0);

@@ -52,9 +52,8 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="{x:Bind Tool.Glyph}" FontSize="16" Foreground="{x:Bind Tool.TintBrush}" FontFamily="{StaticResource PaperyIcons}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{x:Bind Tool.Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <Border Grid.Column="2" Style="{StaticResource PaperyBadgeStyle}" Visibility="{x:Bind LockVisibility}">
-                        <TextBlock Text="Pro" Style="{StaticResource PaperyBadgeTextStyle}" />
-                    </Border>
+                    <!-- In the long list "Pro" is a quiet word, not a badge: twenty pills in a column would shout. -->
+                    <TextBlock Grid.Column="2" Text="Pro" Style="{StaticResource PaperyQuietBadgeTextStyle}" Visibility="{x:Bind LockVisibility}" />
                 </Grid>
             </Button>
         </DataTemplate>

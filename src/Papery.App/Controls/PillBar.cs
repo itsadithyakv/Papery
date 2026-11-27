@@ -3,14 +3,12 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Animation;
 using Papery.Services;
 
 namespace Papery.Controls;
 
 /// <summary>
-/// A row of pill choices with one soft coral "blob" behind the selected item that slides and
-/// stretches smoothly to the next choice. Used for the mode bar and the sidebar tabs.
+/// A row of pill choices with one soft accent "blob" behind the selected item. Used for the mode bar and the sidebar tabs.
 /// </summary>
 /// <remarks>
 /// Each choice is a real RadioButton underneath, so Tab enters the group, the arrow keys move
@@ -40,12 +38,12 @@ public sealed partial class PillBar : Grid
         _blob.SetValue(Border.BackgroundProperty, null);
         Children.Add(_blob);
         BuildRow();
-        SizeChanged += (_, _) => MoveBlob(animate: false);
+        SizeChanged += (_, _) => MoveBlob();
         Loaded += (_, _) =>
         {
             // Theme-aware colour (a XAML style would also do; this keeps the control self-contained).
             _blob.Background = ThemeResources.Brush(this, "PaperyCoralSubtleBrush");
-            MoveBlob(animate: false);
+            MoveBlob();
         };
         ActualThemeChanged += (_, _) => _blob.Background = ThemeResources.Brush(this, "PaperyCoralSubtleBrush");
     }
@@ -169,14 +167,13 @@ public sealed partial class PillBar : Grid
             return;
         }
 
-        bool first = _selected < 0;
         _selected = index;
-        MoveBlob(animate: !first);
+        MoveBlob();
         SelectionChanged?.Invoke(this, index);
     }
 
-    /// <summary>Slides and stretches the blob to sit exactly behind the selected choice.</summary>
-    private void MoveBlob(bool animate)
+    /// <summary>Puts the blob exactly behind the selected choice.</summary>
+    private void MoveBlob()
     {
         if (_selected < 0 || _selected >= _items.Count || _items[_selected].ActualWidth <= 0)
         {
@@ -190,27 +187,8 @@ public sealed partial class PillBar : Grid
         _blob.Margin = new Thickness(0, origin.Y, 0, 0);
         _blob.Opacity = 1;
 
-        if (!animate || !Motion.Enabled || double.IsNaN(_blob.Width))
-        {
-            _blobOffset.X = x;
-            _blob.Width = width;
-            return;
-        }
-
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var duration = new Duration(TimeSpan.FromMilliseconds(240));
-        var slide = new DoubleAnimation { To = x, Duration = duration, EasingFunction = ease };
-        Storyboard.SetTarget(slide, _blobOffset);
-        Storyboard.SetTargetProperty(slide, "X");
-
-        // Width isn't a GPU property, so it's a "dependent" animation; it's short, so that's fine.
-        var stretch = new DoubleAnimation { To = width, Duration = duration, EasingFunction = ease, EnableDependentAnimation = true };
-        Storyboard.SetTarget(stretch, _blob);
-        Storyboard.SetTargetProperty(stretch, "Width");
-
-        var story = new Storyboard();
-        story.Children.Add(slide);
-        story.Children.Add(stretch);
-        story.Begin();
+        // The blob moves in place, without sliding across: calm, and what the design asks for.
+        _blobOffset.X = x;
+        _blob.Width = width;
     }
 }
