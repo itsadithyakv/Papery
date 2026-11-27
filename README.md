@@ -1,7 +1,28 @@
-# Papery: PDF Editor, Merge & Sign
+<p align="center"><img src="branding/logo/papery-logo-128.png" width="96" alt="Papery logo"></p>
 
-A fast, calm PDF app for Windows 10/11. Free to read; every other tool unlocks with a one-time
-Papery Pro purchase. No subscription, no ads, no account, no cloud.
+<h1 align="center">Papery: PDF Editor, Merge &amp; Sign</h1>
+
+<p align="center"><b>Sign and fill in PDFs for free.</b> Every other tool for one payment. No subscription, no ads, no account, no cloud.</p>
+
+<p align="center">
+  <a href="https://apps.microsoft.com/search?query=Papery%20PDF%20Editor%20Merge%20Sign"><b>Get Papery from the Microsoft Store</b></a>
+</p>
+
+![Sign it. Send it.](branding/store-screenshots/01-sign.png)
+
+| | |
+|---|---|
+| ![Every PDF tool](branding/store-screenshots/02-every-tool.png) | ![The tools pane](branding/store-screenshots/03-tools-pane.png) |
+| ![Redact](branding/store-screenshots/04-redact.png) | ![Present](branding/store-screenshots/10-present.png) |
+
+**Free:** read, search, sign, fill in any form (even printed ones), highlight, add notes, present full screen, share.
+**Papery Pro, one payment:** organise and merge pages, edit text and pictures, compress, convert to Word, Excel and PowerPoint, OCR, redact, passwords, compare and batch.
+
+Windows 10 1809 or later, x64 and ARM64. Everything happens on your PC: your files never leave it.
+
+---
+
+## For developers
 
 ## Requirements
 

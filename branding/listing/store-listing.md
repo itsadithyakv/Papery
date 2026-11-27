@@ -8,17 +8,19 @@ Papery: PDF Editor, Merge & Sign
 (This is the exact name reserved in Partner Center.)
 
 ## Short description (limit 1,000; shown at the top on some devices)
-Free PDF reader. Unlock every tool with one payment. No subscription, ever. Read, search and fill forms for free. Unlock merging, signing, editing, compressing, OCR and redaction with one payment.
+Sign and fill in PDFs for free: add your signature, type on any form, tick boxes and add dates. Read, search, highlight and present, free too. When you need more, one payment unlocks every tool (merge, edit, compress, convert, OCR and redaction) with no subscription, ever.
 
 ## Description (limit 10,000)
-Free PDF reader. Unlock every tool with one payment. No subscription, ever.
+Sign and fill in PDFs for free. Unlock every other tool with one payment. No subscription, ever.
 
 Papery is a fast, calm PDF app for Windows. It opens big files quickly, stays out of your way, and works entirely on your PC. There's no account, no cloud and no ads, and your files never leave your computer.
 
 FREE, FOREVER
 • Read, search and print PDFs, with tabs, thumbnails, bookmarks, and dark and sepia reading modes
-• Fill in PDF forms
+• Sign PDFs: draw, type or import your signature and place it anywhere
+• Fill in any form, even a printed one: type text, tick boxes, add dates and your initials
 • Highlight text and add sticky notes
+• Present a PDF full screen, with clicker keys, a black screen and a second screen
 • Copy part of a page as a picture with Snapshot
 • See and save files attached to a PDF, and hear pages read aloud
 • Share a PDF straight to Mail, Teams, WhatsApp and other apps
@@ -31,7 +33,7 @@ PAPERY PRO: ONE PAYMENT, EVERY TOOL
 • Crop, resize and straighten pages
 • Mark up: underline, strike through, draw, shapes, stamps, and measure distances, areas and perimeters. Bring in comments from other apps
 • Edit: add text and pictures, whiteout, links, page numbers, headers and footers, watermarks, Bates numbers and bookmarks, and change existing text. Make bookmarks from the headings, and make every web address clickable
-• Sign: draw, type or import your signature, and create form fields. Certified digital signatures with your own certificate too, and check the signatures on a PDF you receive
+• Forms and certificates: create form fields, find them automatically, flatten forms, sign with your own certificate, and check the signatures on a PDF you receive
 • Convert: images, saved web pages, text files and what you copied to PDF; PDF to Word, Excel, PowerPoint, images and text; scan from a scanner or camera
 • OCR: make scans searchable with the text recognition built into Windows, in any language you've installed
 • Compress: presets, or fit under a size you choose, with fast web view for files you put online
@@ -50,30 +52,20 @@ Good to know
 Pay once, and Pro is yours on every Windows PC you sign in to, including when you're offline.
 
 ## What's new in this version (limit 1,500)
-New in Papery
-• Papery reopens the PDFs you had open last time, each at the page you left it on
-• Opening a PDF from File Explorer now adds a tab instead of closing Papery
-• No more small window flashing when you click between tabs
-• Labels under every toolbar button, so you can see what each one does
-• Text to PDF: turn a text file, or anything you copy, into a PDF
-• Remove blank pages, and put double-sided scans back in order
-• Merge a file of fronts with a file of backs
-• Make bookmarks from a document's headings
-• Turn web and email addresses into clickable links
-• Fast web view when compressing
-• Share PDFs to Mail, Teams, WhatsApp and more
-• Search every PDF in a folder
-• Web pages and HTML to PDF, and PDF to PowerPoint
-• Attach files to a PDF, or take them out
-• Swap comments with Acrobat and other apps; save form answers, or fill a form from a file
-• Measure areas and perimeters
-• Find card, bank and ID numbers to redact
-• Spell check as you type
-• A smaller download, safer saving and many small fixes
+A fresh look, and signing is free
+• Signing and filling in forms is now free: signature, initials, text, ticks and dates
+• A new, calmer design in sky blue, with a new icon
+• A tools pane beside your document: find any tool by name, or by an everyday word like "smaller"
+• A new home screen with your recent files first and a search box that understands what you want to do
+• A rebuilt slide show: sharp slides, clicker keys, black or white screen, type a number to jump, end screen, and a button to move to a projector
+• Opening an email attachment now tells you straight away that saving makes a copy
+• Toolbars fit half-width windows, and the sidebar steps aside when space is short
+• Fixes: the page number now follows single-page view and restored tabs
 
 ## Product features (up to 20, limit 200 each)
+Sign PDFs and fill in any form for free, even printed ones
 Free PDF reader with tabs, thumbnails, search, bookmarks and dark mode
-Fill in forms, highlight text and add sticky notes for free
+Highlight text, add sticky notes and present full screen for free
 Opens very large PDFs quickly
 One payment unlocks every tool: no subscription, ever
 Merge, split and reorder pages; remove blank pages and sort double-sided scans
