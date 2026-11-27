@@ -68,34 +68,6 @@ public sealed partial class HomeView : UserControl
     ];
 
     // People look for a word, and not always ours: "smaller" should find Compress.
-    private static readonly Dictionary<string, string> SearchWords = new()
-    {
-        ["organise"] = "organize reorder rearrange rotate turn delete remove pages move",
-        ["merge"] = "combine join put together append add files",
-        ["split"] = "separate extract divide pages break",
-        ["crop"] = "trim margins cut resize a4 letter page size",
-        ["compress"] = "smaller shrink reduce size email too big optimise optimize",
-        ["filters"] = "scan clean brighten whiten contrast grayscale black and white",
-        ["annotate"] = "highlight comment note underline strike mark up markup review",
-        ["draw"] = "pen shape arrow stamp ink freehand",
-        ["edit"] = "change text type image picture page numbers header footer watermark",
-        ["fill"] = "form fields type checkbox application",
-        ["sign"] = "signature initials contract autograph",
-        ["images-to-pdf"] = "jpg jpeg png photo picture convert",
-        ["pdf-to-images"] = "jpg jpeg png export picture convert",
-        ["pdf-to-excel"] = "xlsx spreadsheet table csv convert",
-        ["pdf-to-word"] = "docx document convert editable",
-        ["pdf-to-powerpoint"] = "pptx slides presentation convert",
-        ["html-to-pdf"] = "website html save convert",
-        ["text-to-pdf"] = "txt clipboard paste convert",
-        ["scan"] = "scanner camera paper receipt",
-        ["ocr"] = "ocr recognise recognize text searchable scan copy text",
-        ["protect"] = "password lock encrypt unlock secure permissions",
-        ["redact"] = "black out hide remove private censor sensitive",
-        ["batch"] = "many files bulk all at once folder",
-        ["compare"] = "difference diff versions changes",
-        ["search-files"] = "find folder many files look for",
-    };
 
     // (keys, what they do) for the shortcut chips. Keys are drawn as keycaps, not written out.
     private static readonly (string[] Keys, string Label)[] Shortcuts =
@@ -410,7 +382,7 @@ public sealed partial class HomeView : UserControl
         bool pro = AppServices.Pro.IsPro;
 
         var tools = ToolCatalog.All
-            .Select(t => (Tool: t, Words: SearchWords.GetValueOrDefault(t.Key, string.Empty)))
+            .Select(t => (Tool: t, Words: ToolCatalog.SearchWords.GetValueOrDefault(t.Key, string.Empty)))
             .Where(x => words.All(w => Has(x.Tool.Name, w) || Has(x.Tool.Description, w) || Has(x.Words, w)))
             .OrderByDescending(x => x.Tool.Name.StartsWith(words[0], StringComparison.CurrentCultureIgnoreCase))
             .ThenByDescending(x => Has(x.Tool.Name, words[0]))

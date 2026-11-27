@@ -38,11 +38,15 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Auto" Loaded="OnToolbarLoaded" VerticalScrollMode="Disabled">
-                <!-- Modes: items are added in DocumentView.xaml.cs; the coral blob slides between them. -->
+                <!-- Modes: items are added in DocumentView.xaml.cs; a soft accent blob marks the chosen one. -->
                 <controls:PillBar x:Name="Modes" AutomationProperties.Name="Modes" />
             </ScrollViewer>
 
             <StackPanel x:Name="TopActions" Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="8,0,0,0">
+                <ToggleButton x:Name="ToolsPaneToggle" Style="{StaticResource ToolToggleButtonStyle}" controls:ToolLabel.Text="Tools" controls:ToolLabel.Beside="True" Click="OnToolsPaneToggle"
+                              AutomationProperties.Name="Show tools" ToolTipService.ToolTip="Every tool for this PDF">
+                    <FontIcon Glyph="&#xE71D;" Style="{StaticResource ToolIconStyle}" />
+                </ToggleButton>
                 <Button x:Name="SearchButton" Style="{StaticResource ToolButtonStyle}" controls:ToolLabel.Text="Search" controls:ToolLabel.Beside="True" Click="OnSearchClick" AutomationProperties.Name="Search" ToolTipService.ToolTip="Search (Ctrl+F)">
                     <FontIcon Glyph="&#xE721;" Style="{StaticResource ToolIconStyle}" />
                 </Button>
@@ -503,6 +507,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Grid x:Name="Sidebar" Width="280" BorderThickness="0,0,1,0" BorderBrush="{ThemeResource PaperyDividerBrush}"
@@ -648,6 +653,9 @@
 
             <!-- Notices float over the page, so they get a solid card background to stay readable. -->
             <controls:Toast x:Name="Toaster" Grid.Column="1" />
+            <!-- Every tool for this PDF, by name, on the right (like Acrobat's tools panel). -->
+            <local:ToolsPane x:Name="ToolsPanel" Grid.Column="2" />
+
             <InfoBar x:Name="Notice" Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="16,12" MaxWidth="640" IsOpen="False"
                      Background="{ThemeResource PaperyCardBrush}" BorderBrush="{ThemeResource PaperyCardBorderBrush}" BorderThickness="1" CornerRadius="12" />
         </Grid>

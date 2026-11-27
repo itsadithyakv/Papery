@@ -145,6 +145,7 @@ public sealed partial class PdfViewer : UserControl
 
             GoToPage(_currentPage);
             UpdateVisibleRange(settled: true);
+            CurrentPageChanged?.Invoke(this, _currentPage); // a tab opened in the background: tell the page box where it landed
         }
 
         if (_scroll.ViewportWidth > 0)
@@ -459,9 +460,9 @@ public sealed partial class PdfViewer : UserControl
 
     private void UpdateCurrentPageFromScroll()
     {
-        if (_layout == null || _viewMode == ViewMode.SinglePage)
+        if (_layout == null || _viewMode == ViewMode.SinglePage || _scroll.ViewportHeight <= 0)
         {
-            return;
+            return; // a hidden tab has no viewport yet: its offset of 0 doesn't mean "page 1"
         }
 
         double zoom = _scroll.ZoomFactor;

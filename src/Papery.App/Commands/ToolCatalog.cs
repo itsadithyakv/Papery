@@ -75,4 +75,44 @@ internal static class ToolCatalog
         new("compare", "Compare", "Two versions side by side", "\uE8F1", ToolFamily.Size, IsPro: true, IsBuilt: true),
         new("search-files", "Search a folder", "Words in many PDFs", "\uE773", ToolFamily.Size, IsPro: true, IsBuilt: true),
     ];
+
+    /// <summary>Everyday words people type for each tool ("smaller" finds Compress). Shared by Home and the tools pane.</summary>
+    public static readonly IReadOnlyDictionary<string, string> SearchWords = new Dictionary<string, string>
+    {
+        ["organise"] = "organize reorder rearrange rotate turn delete remove pages move",
+        ["merge"] = "combine join put together append add files",
+        ["split"] = "separate extract divide pages break",
+        ["crop"] = "trim margins cut resize a4 letter page size",
+        ["compress"] = "smaller shrink reduce size email too big optimise optimize",
+        ["filters"] = "scan clean brighten whiten contrast grayscale black and white",
+        ["annotate"] = "highlight comment note underline strike mark up markup review",
+        ["draw"] = "pen shape arrow stamp ink freehand",
+        ["edit"] = "change text type image picture page numbers header footer watermark",
+        ["fill"] = "form fields type checkbox application",
+        ["sign"] = "signature initials contract autograph",
+        ["images-to-pdf"] = "jpg jpeg png photo picture convert",
+        ["pdf-to-images"] = "jpg jpeg png export picture convert",
+        ["pdf-to-excel"] = "xlsx spreadsheet table csv convert",
+        ["pdf-to-word"] = "docx document convert editable",
+        ["pdf-to-powerpoint"] = "pptx slides presentation convert",
+        ["html-to-pdf"] = "website html save convert",
+        ["text-to-pdf"] = "txt clipboard paste convert",
+        ["scan"] = "scanner camera paper receipt",
+        ["ocr"] = "ocr recognise recognize text searchable scan copy text",
+        ["protect"] = "password lock encrypt unlock secure permissions",
+        ["redact"] = "black out hide remove private censor sensitive",
+        ["batch"] = "many files bulk all at once folder",
+        ["compare"] = "difference diff versions changes",
+        ["search-files"] = "find folder many files look for",
+    };
+
+    /// <summary>True if every word typed is in the tool's name, description or everyday words.</summary>
+    public static bool Matches(ToolInfo tool, string text)
+    {
+        string words = SearchWords.GetValueOrDefault(tool.Key, string.Empty);
+        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .All(w => tool.Name.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+                || tool.Description.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+                || words.Contains(w, StringComparison.CurrentCultureIgnoreCase));
+    }
 }

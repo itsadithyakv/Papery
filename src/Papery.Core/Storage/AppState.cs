@@ -29,6 +29,9 @@ public sealed class AppSettings
 
     public bool SidebarOpen { get; set; } = true;
 
+    /// <summary>The tools pane on the right of a document (closes itself when the window is narrow).</summary>
+    public bool ToolsPaneOpen { get; set; } = true;
+
     public bool RememberPosition { get; set; } = true;
 
     /// <summary>Reopen the PDFs that were open last time, like a browser picking up where it left off.</summary>

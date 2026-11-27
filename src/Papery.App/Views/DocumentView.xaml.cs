@@ -73,6 +73,10 @@ public sealed partial class DocumentView : UserControl
         Slides.ExitRequested += (_, _) => ExitPresentation();
         Slides.LinkActivated += (_, link) => _ = OnLinkClickedAsync(link);
         Slides.MoveToOtherScreenRequested += (_, _) => PresentationRequested?.Invoke(this, true);
+
+        ToolsPanel.ToolChosen += (_, tool) => Guard.Run(() => StartToolFromPaneAsync(tool), "Starting " + tool.Name);
+        ToolsPanel.CloseRequested += (_, _) => SetToolsPaneOpen(false, remember: true);
+        SetToolsPaneOpen(AppServices.Settings.Current.ToolsPaneOpen, remember: false);
     }
 
     /// <summary>Asks the window to enter (true) or leave (false) full screen for presenting.</summary>
@@ -602,6 +606,69 @@ public sealed partial class DocumentView : UserControl
         FitSidebarToWidth(e.NewSize.Width);
     }
 
+    // ================================================================= tools pane
+
+    // The tools pane steps aside first (below this width), then the sidebar (below NarrowWidth).
+    private const double ToolsPaneWidth = 1100;
+    private bool _toolsPaneHiddenForWidth;
+
+    private void OnToolsPaneToggle(object sender, RoutedEventArgs e)
+    {
+        _toolsPaneHiddenForWidth = false; // the person chose: their choice wins at any width
+        SetToolsPaneOpen(ToolsPaneToggle.IsChecked == true, remember: true);
+        if (ToolsPaneToggle.IsChecked == true)
+        {
+            ToolsPanel.FocusFilter();
+        }
+    }
+
+    private void SetToolsPaneOpen(bool open, bool remember)
+    {
+        ToolsPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        ToolsPaneToggle.IsChecked = open;
+        if (remember && AppServices.Settings.Current.ToolsPaneOpen != open)
+        {
+            AppServices.Settings.Update(s => s.ToolsPaneOpen = open);
+        }
+    }
+
+    private void FitToolsPaneToWidth(double width)
+    {
+        bool narrow = width > 0 && width < ToolsPaneWidth;
+        if (narrow && ToolsPanel.Visibility == Visibility.Visible && !_toolsPaneHiddenForWidth)
+        {
+            _toolsPaneHiddenForWidth = true;
+            SetToolsPaneOpen(false, remember: false);
+        }
+        else if (!narrow && _toolsPaneHiddenForWidth)
+        {
+            _toolsPaneHiddenForWidth = false;
+            SetToolsPaneOpen(AppServices.Settings.Current.ToolsPaneOpen, remember: false);
+        }
+    }
+
+    /// <summary>A tool picked in the pane: Pro is checked first (free tools pass), then it starts as if picked on Home.</summary>
+    private async Task StartToolFromPaneAsync(Commands.ToolInfo tool)
+    {
+        if (_document == null || IsPresenting || XamlRoot == null)
+        {
+            return;
+        }
+
+        if (tool.Key == "merge")
+        {
+            MergeRequested?.Invoke(this, FilePath); // the window starts a merge that begins with this file
+            return;
+        }
+
+        if (!await ProDialogs.RequireProAsync(XamlRoot, tool))
+        {
+            return;
+        }
+
+        StartTool(tool);
+    }
+
     // Below this width (a window snapped to half a laptop screen) the page needs the room more than the sidebar does.
     private const double NarrowWidth = 900;
     private bool _sidebarHiddenForWidth;
@@ -617,6 +684,7 @@ public sealed partial class DocumentView : UserControl
             return;
         }
 
+        FitToolsPaneToWidth(width);
         bool narrow = width > 0 && width < NarrowWidth;
         if (narrow && Sidebar.Visibility == Visibility.Visible && !_sidebarHiddenForWidth)
         {
