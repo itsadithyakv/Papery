@@ -56,6 +56,7 @@ public sealed partial class PdfViewer : UserControl
 
     public PdfViewer()
     {
+        // Centred both ways: a single page (or a short document) sits in the middle of the window, not stuck to the top.
         _surface = new Canvas { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top };
         _scroll = new ScrollViewer
         {
@@ -243,6 +244,7 @@ public sealed partial class PdfViewer : UserControl
         }
 
         pageIndex = Math.Clamp(pageIndex, 0, _document.PageCount - 1);
+        int previous = _currentPage;
         if (_viewMode == ViewMode.SinglePage && (_layout == null || _layout[pageIndex] == null))
         {
             _currentPage = pageIndex;
@@ -271,7 +273,14 @@ public sealed partial class PdfViewer : UserControl
         }
 
         _scroll.ChangeView(x, Math.Max(0, y * zoom), (float)zoom, true);
-        SetCurrentPage(pageIndex);
+
+        // Single page view moved _currentPage already (to lay the page out), so compare with where we started:
+        // otherwise the page box and the saved position never heard about the move.
+        _currentPage = pageIndex;
+        if (previous != pageIndex)
+        {
+            CurrentPageChanged?.Invoke(this, pageIndex);
+        }
     }
 
     // Single page view only lays out the current page, so it steps by page number instead of by row.
