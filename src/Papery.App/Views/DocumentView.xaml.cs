@@ -112,6 +112,12 @@ public sealed partial class DocumentView : UserControl
         UpdateLayoutChecks();
         UpdateReadingChecks();
         SetSidebarOpen(settings.SidebarOpen);
+        if (document.PageCount == 1 && Sidebar.Visibility == Visibility.Visible)
+        {
+            // One page needs no thumbnails: the page gets the room (the saved choice is unchanged).
+            Sidebar.Visibility = Visibility.Collapsed;
+            SidebarToggle.IsChecked = false;
+        }
 
         for (int i = 0; i < document.PageCount; i++)
         {

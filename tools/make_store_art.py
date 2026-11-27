@@ -28,15 +28,16 @@ RADIUS = 28
 
 # (file, screenshot, theme, headline, the word in sky blue, the quiet line). Store order: best first.
 SLIDES = [
-    ('01-every-tool', '01-home-tools', 'Light', 'Every PDF tool. One app.', 'One', 'Free to read. Pay once for the rest.'),
-    ('02-redact', '07-redact', 'Light', 'Private stays private', 'private', 'Redaction that really removes it'),
-    ('03-filters', '09-filters', 'Light', 'Scans, cleaned up', 'cleaned', 'Whiter paper, darker text, no shadows'),
-    ('04-sign', '04-fill-and-sign', 'Light', 'Sign in seconds', 'seconds', 'Draw, type or import your signature'),
+    ('01-sign', '04-fill-and-sign', 'Light', 'Sign it. Send it.', 'Sign', 'Signing and filling in forms is free'),
+    ('02-every-tool', '01-home-tools', 'Light', 'Every PDF tool. One app.', 'One', 'Free to read and sign. Pay once for the rest.'),
+    ('03-tools-pane', '02-reading', 'Light', 'The right tool, right there', 'right', 'Find any tool by name, beside your page'),
+    ('04-redact', '07-redact', 'Light', 'Private stays private', 'private', 'Redaction that really removes it'),
     ('05-organise', '03-organise', 'Light', 'Pages in the right order', 'order', 'Reorder, turn, delete and extract'),
     ('06-merge', '06-merge', 'Light', 'Many files, one PDF', 'one', 'With a bookmark for each file'),
     ('07-compress', '05-compress', 'Light', 'Smaller files, still sharp', 'Smaller', 'Fit under any size you choose'),
-    ('08-annotate', '08-annotate', 'Dark', 'Mark up anything', 'anything', 'Highlight, draw, stamp and comment'),
-    ('09-reading', '02-reading', 'Dark', 'Big files open fast', 'fast', 'Tabs, dark mode, and free to read'),
+    ('08-filters', '09-filters', 'Light', 'Scans, cleaned up', 'cleaned', 'Whiter paper, darker text, no shadows'),
+    ('09-annotate', '08-annotate', 'Dark', 'Mark up anything', 'anything', 'Highlight, draw, stamp and comment'),
+    ('10-present', '10-present', 'Dark', 'Present from the PDF', 'Present', 'Clicker, black screen, second screen'),
 ]
 
 

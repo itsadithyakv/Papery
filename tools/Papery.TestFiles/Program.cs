@@ -3,6 +3,7 @@
 //   dotnet run --project tools/Papery.TestFiles -c Release                  everything (~350 MB, a few minutes)
 //   dotnet run --project tools/Papery.TestFiles -c Release -- --skip-large   everything except the 1,000-page file
 //   dotnet run --project tools/Papery.TestFiles -c Release -- --verify-only  re-check existing files
+//   dotnet run --project tools/Papery.TestFiles -c Release -- --store-docs   only the realistic documents for Store screenshots
 //
 // Options: --out <folder>  --pages <n>  --large-mb <n>
 
@@ -23,6 +24,9 @@ for (int i = 0; i < args.Length; i++)
         case "--out": outDir = Path.GetFullPath(args[++i]); break;
         case "--skip-large": skipLarge = true; break;
         case "--verify-only": verifyOnly = true; break;
+        case "--store-docs":
+            GenerateStoreDocs();
+            return 0;
         case "--pages": pages = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         case "--large-mb": largeMb = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
         default:
@@ -53,6 +57,7 @@ if (!verifyOnly)
     await Step("Hidden data", () => Run(() => Privacy.HiddenData(Path.Combine(outDir, "hidden-data.pdf"))));
     await Step("Redaction test", () => Privacy.RedactionTestAsync(Path.Combine(outDir, "redaction-test.pdf"), tempDir));
     await Step("Merge set (20 files)", () => Run(() => Documents.MergeSet(Path.Combine(outDir, "merge-set"))));
+    await Step("Everyday documents for Store screenshots", () => Run(GenerateStoreDocs));
     if (!skipLarge)
     {
         await Step($"Long document ({pages} pages, ~{largeMb} MB)", () =>
@@ -108,3 +113,5 @@ static string? FindRepoRoot()
 
     return null;
 }
+
+void GenerateStoreDocs() => StoreDocs.All(Path.Combine(outDir, "store"));
