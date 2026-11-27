@@ -1,8 +1,12 @@
 <!--
-  Papery's own look. Warm, paper-toned neutrals instead of Windows' cool greys; coral for the
-  brand, primary actions and whatever is selected; soft rounded surfaces.
+  Papery's own look. Cool, quiet neutrals; sky blue for the brand, the one main action on a screen
+  and whatever is selected; soft rounded surfaces with hairline borders instead of heavy shadows.
   Windows conventions are kept where people rely on them (window buttons, menus, dialogs,
-  keyboard, High Contrast). Change colours here and the whole app follows.
+  keyboard, High Contrast). Change colours here and the whole app follows. See docs/DESIGN.md.
+
+  About the names: the brand colour used to be coral, and the keys still say "PaperyCoral...".
+  The name is historical. The value is sky blue. New code can use the "PaperyAccent..." keys,
+  which hold the same colours.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -11,100 +15,116 @@
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
             <!--
-              Brand coral is #E5533D (app icon, Store art). On-screen text and icons use #CC4430,
-              a touch deeper, so they reach the 4.5:1 contrast needed for accessibility on white.
+              Brand sky is #1F9CF0 (app icon, Store art, tints). On-screen text and icons use #0A68C0,
+              deeper, so they reach the 4.5:1 contrast needed for accessibility on white, on the page
+              surface and on the pale sky tint. Filled buttons use #0B6FCC under white text (5:1).
             -->
-            <Color x:Key="PaperyCoral">#CC4430</Color>
-            <Color x:Key="PaperyCoralSubtle">#1FE5533D</Color>
+            <Color x:Key="PaperyCoral">#0A68C0</Color>
+            <Color x:Key="PaperyCoralSubtle">#1F1F9CF0</Color>
+            <Color x:Key="PaperyBrand">#1F9CF0</Color>
 
-            <SolidColorBrush x:Key="PaperyCoralBrush" Color="#CC4430" />
-            <SolidColorBrush x:Key="PaperyCoralSubtleBrush" Color="#1FE5533D" />
-            <SolidColorBrush x:Key="PaperyChromeBrush" Color="#EFEBE5" />
-            <SolidColorBrush x:Key="PaperySurfaceBrush" Color="#FAF8F5" />
-            <SolidColorBrush x:Key="PaperySidebarBrush" Color="#F5F2EE" />
+            <SolidColorBrush x:Key="PaperyCoralBrush" Color="#0A68C0" />
+            <SolidColorBrush x:Key="PaperyCoralSubtleBrush" Color="#1F1F9CF0" />
+            <SolidColorBrush x:Key="PaperyAccentBrush" Color="#0A68C0" />
+            <SolidColorBrush x:Key="PaperyAccentSubtleBrush" Color="#1F1F9CF0" />
+            <SolidColorBrush x:Key="PaperyAccentBorderBrush" Color="#661F9CF0" />
+            <SolidColorBrush x:Key="PaperyBrandBrush" Color="#1F9CF0" />
+            <SolidColorBrush x:Key="PaperyChromeBrush" Color="#EAEEF3" />
+            <SolidColorBrush x:Key="PaperySurfaceBrush" Color="#F6F8FB" />
+            <SolidColorBrush x:Key="PaperySidebarBrush" Color="#F0F3F7" />
             <SolidColorBrush x:Key="PaperyCardBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="PaperyCardBorderBrush" Color="#E6E0D7" />
-            <SolidColorBrush x:Key="PaperyDividerBrush" Color="#E6E0D7" />
-            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="#B5ABA0" />
-            <SolidColorBrush x:Key="PaperyCanvasBrush" Color="#E7E2DB" />
-            <SolidColorBrush x:Key="PaperyHoverBrush" Color="#0F3B2A1E" />
-            <SolidColorBrush x:Key="PaperyPressedBrush" Color="#1A3B2A1E" />
+            <SolidColorBrush x:Key="PaperyCardBorderBrush" Color="#E2E7EE" />
+            <SolidColorBrush x:Key="PaperyDividerBrush" Color="#E2E7EE" />
+            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="#C3CAD4" />
+            <SolidColorBrush x:Key="PaperyCanvasBrush" Color="#E4E9EF" />
+            <SolidColorBrush x:Key="PaperyHoverBrush" Color="#0F0D2A4A" />
+            <SolidColorBrush x:Key="PaperyPressedBrush" Color="#1A0D2A4A" />
             <SolidColorBrush x:Key="PaperySearchHitBrush" Color="#66FFC233" />
-            <SolidColorBrush x:Key="PaperySearchCurrentBrush" Color="#99E5533D" />
+            <SolidColorBrush x:Key="PaperySearchCurrentBrush" Color="#991F9CF0" />
 
             <!-- Selected tab blends into the page below it. -->
-            <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#FAF8F5" />
+            <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#F6F8FB" />
 
-            <!-- Toggled-on buttons (e.g. the sidebar toggle): a soft coral tint, not a solid block. -->
-            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#1FE5533D" />
-            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#2EE5533D" />
-            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#3DE5533D" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#CC4430" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#CC4430" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#B03826" />
+            <!-- Toggled-on buttons (e.g. the sidebar toggle): a soft sky tint, not a solid block. -->
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#1F1F9CF0" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#2E1F9CF0" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#3D1F9CF0" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#0A68C0" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#0A68C0" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#085BA8" />
 
             <!--
-              Papery's coral replaces the Windows accent colour everywhere WinUI uses it:
+              Papery's sky blue replaces the Windows accent colour everywhere WinUI uses it:
               primary buttons, selection marks, toggles, progress. (Light theme fills use Dark1.)
             -->
-            <Color x:Key="SystemAccentColor">#E5533D</Color>
-            <Color x:Key="SystemAccentColorLight1">#EC705D</Color>
-            <Color x:Key="SystemAccentColorLight2">#F28C7C</Color>
-            <Color x:Key="SystemAccentColorLight3">#F8AFA3</Color>
-            <Color x:Key="SystemAccentColorDark1">#CC4430</Color>
-            <Color x:Key="SystemAccentColorDark2">#B03826</Color>
-            <Color x:Key="SystemAccentColorDark3">#8F2C1C</Color>
+            <Color x:Key="SystemAccentColor">#1F9CF0</Color>
+            <Color x:Key="SystemAccentColorLight1">#4FB3F5</Color>
+            <Color x:Key="SystemAccentColorLight2">#7CC7F8</Color>
+            <Color x:Key="SystemAccentColorLight3">#A9DBFB</Color>
+            <Color x:Key="SystemAccentColorDark1">#0B6FCC</Color>
+            <Color x:Key="SystemAccentColorDark2">#085BA8</Color>
+            <Color x:Key="SystemAccentColorDark3">#064680</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
-            <Color x:Key="PaperyCoral">#FF7A63</Color>
-            <Color x:Key="PaperyCoralSubtle">#29FF7A63</Color>
+            <!-- On dark surfaces the sky is lighter, #5BBBFF: 7:1 or better on every surface below. -->
+            <Color x:Key="PaperyCoral">#5BBBFF</Color>
+            <Color x:Key="PaperyCoralSubtle">#295BBBFF</Color>
+            <Color x:Key="PaperyBrand">#3AA9F5</Color>
 
-            <SolidColorBrush x:Key="PaperyCoralBrush" Color="#FF7A63" />
-            <SolidColorBrush x:Key="PaperyCoralSubtleBrush" Color="#29FF7A63" />
-            <SolidColorBrush x:Key="PaperyChromeBrush" Color="#191817" />
-            <SolidColorBrush x:Key="PaperySurfaceBrush" Color="#22201E" />
-            <SolidColorBrush x:Key="PaperySidebarBrush" Color="#1E1D1B" />
-            <SolidColorBrush x:Key="PaperyCardBrush" Color="#2A2826" />
-            <SolidColorBrush x:Key="PaperyCardBorderBrush" Color="#38342F" />
-            <SolidColorBrush x:Key="PaperyDividerBrush" Color="#34302C" />
-            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="#6F6964" />
-            <SolidColorBrush x:Key="PaperyCanvasBrush" Color="#141312" />
-            <SolidColorBrush x:Key="PaperyHoverBrush" Color="#14FFF4EA" />
-            <SolidColorBrush x:Key="PaperyPressedBrush" Color="#0CFFF4EA" />
+            <SolidColorBrush x:Key="PaperyCoralBrush" Color="#5BBBFF" />
+            <SolidColorBrush x:Key="PaperyCoralSubtleBrush" Color="#295BBBFF" />
+            <SolidColorBrush x:Key="PaperyAccentBrush" Color="#5BBBFF" />
+            <SolidColorBrush x:Key="PaperyAccentSubtleBrush" Color="#295BBBFF" />
+            <SolidColorBrush x:Key="PaperyAccentBorderBrush" Color="#665BBBFF" />
+            <SolidColorBrush x:Key="PaperyBrandBrush" Color="#3AA9F5" />
+            <SolidColorBrush x:Key="PaperyChromeBrush" Color="#12151A" />
+            <SolidColorBrush x:Key="PaperySurfaceBrush" Color="#1A1E24" />
+            <SolidColorBrush x:Key="PaperySidebarBrush" Color="#16191F" />
+            <SolidColorBrush x:Key="PaperyCardBrush" Color="#21262E" />
+            <SolidColorBrush x:Key="PaperyCardBorderBrush" Color="#2F3540" />
+            <SolidColorBrush x:Key="PaperyDividerBrush" Color="#2A303A" />
+            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="#4A5361" />
+            <SolidColorBrush x:Key="PaperyCanvasBrush" Color="#0D1014" />
+            <SolidColorBrush x:Key="PaperyHoverBrush" Color="#14EAF2FF" />
+            <SolidColorBrush x:Key="PaperyPressedBrush" Color="#0CEAF2FF" />
             <SolidColorBrush x:Key="PaperySearchHitBrush" Color="#66FFC233" />
-            <SolidColorBrush x:Key="PaperySearchCurrentBrush" Color="#99FF7A63" />
+            <SolidColorBrush x:Key="PaperySearchCurrentBrush" Color="#995BBBFF" />
 
-            <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#22201E" />
+            <SolidColorBrush x:Key="TabViewItemHeaderBackgroundSelected" Color="#1A1E24" />
 
-            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#29FF7A63" />
-            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#38FF7A63" />
-            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#47FF7A63" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#FF7A63" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#FF8D79" />
-            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#FF7A63" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#295BBBFF" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#385BBBFF" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#475BBBFF" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#5BBBFF" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#7CCAFF" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#5BBBFF" />
 
             <!-- Dark theme fills use Light2, text uses Light3. -->
-            <Color x:Key="SystemAccentColor">#FF7A63</Color>
-            <Color x:Key="SystemAccentColorLight1">#FF8D79</Color>
-            <Color x:Key="SystemAccentColorLight2">#FF7A63</Color>
-            <Color x:Key="SystemAccentColorLight3">#FFA796</Color>
-            <Color x:Key="SystemAccentColorDark1">#E8705B</Color>
-            <Color x:Key="SystemAccentColorDark2">#CC5A46</Color>
-            <Color x:Key="SystemAccentColorDark3">#A84535</Color>
+            <Color x:Key="SystemAccentColor">#5BBBFF</Color>
+            <Color x:Key="SystemAccentColorLight1">#6CC2FF</Color>
+            <Color x:Key="SystemAccentColorLight2">#5BBBFF</Color>
+            <Color x:Key="SystemAccentColorLight3">#8FD1FF</Color>
+            <Color x:Key="SystemAccentColorDark1">#3FA6EE</Color>
+            <Color x:Key="SystemAccentColorDark2">#2B8AD0</Color>
+            <Color x:Key="SystemAccentColorDark3">#1E6CA8</Color>
         </ResourceDictionary>
 
         <!-- High Contrast: only the user's own system colours. -->
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="PaperyCoralBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="PaperyCoralSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PaperyAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="PaperyAccentSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PaperyAccentBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="PaperyBrandBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="PaperyChromeBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PaperySurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PaperySidebarBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PaperyCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PaperyCardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="PaperyDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="#6F6964" />
+            <SolidColorBrush x:Key="PaperyToolbarSeparatorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="PaperyCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PaperyHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.3" />
             <SolidColorBrush x:Key="PaperyPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.5" />
@@ -112,6 +132,12 @@
             <SolidColorBrush x:Key="PaperySearchCurrentBrush" Color="{ThemeResource SystemColorHighlightColor}" Opacity="0.7" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Corner radii, in one place: small controls 8, buttons 10, cards 14, big panels 18. -->
+    <CornerRadius x:Key="PaperyRadiusSmall">8</CornerRadius>
+    <CornerRadius x:Key="PaperyRadiusButton">10</CornerRadius>
+    <CornerRadius x:Key="PaperyRadiusCard">14</CornerRadius>
+    <CornerRadius x:Key="PaperyRadiusPanel">18</CornerRadius>
 
     <!-- No line down the side of the selected item in a list: its soft background is enough. -->
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
@@ -126,26 +152,27 @@
 
     <!-- ===================================================== buttons -->
 
-    <!-- The one main action on a screen: a coral pill. -->
+    <!-- The one main action on a screen: a filled sky-blue button. Only one per screen. -->
     <Style x:Key="PaperyPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
-        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="18,8" />
         <Setter Property="MinHeight" Value="36" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="PaperySecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="16,7" />
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="Background" Value="{ThemeResource PaperyCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource PaperyCardBorderBrush}" />
     </Style>
 
-    <!-- Round icon-only buttons with no fill until hovered. -->
+    <!-- Icon-only buttons with no fill until hovered. -->
     <Style x:Key="PaperyQuietButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="9" />
         <Setter Property="MinWidth" Value="36" />
         <Setter Property="MinHeight" Value="36" />
@@ -246,7 +273,7 @@
 
     <!--
       Pill switcher (mode bar, sidebar tabs): a row of RadioButtons that look like soft pills.
-      Selected = coral text on a light coral pill. Arrow keys move between them.
+      Selected = sky text on a light sky pill. Arrow keys move between them.
     -->
     <Style x:Key="PaperyPillStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -308,7 +335,7 @@
 
     <!--
       Item inside a PillBar: no fill of its own when selected (the bar's sliding "blob" provides it),
-      just coral text. Hover gets a faint tint.
+      just sky text. Hover gets a faint tint.
     -->
     <Style x:Key="PaperyPillItemStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -372,7 +399,7 @@
         <Setter Property="Background" Value="{ThemeResource PaperyCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource PaperyCardBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="16" />
     </Style>
     <Style x:Key="SettingsCardStyle" TargetType="Border" BasedOn="{StaticResource PaperyCardStyle}">
@@ -384,12 +411,46 @@
     <Style x:Key="ToolCardStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="{ThemeResource PaperyCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource PaperyCardBorderBrush}" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="16,14" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+
+    <!-- Home screen "all tools" rows: an icon and a word, no box until hovered. -->
+    <Style x:Key="ToolRowStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- A small, calm "Pro" tag on tools that need Papery Pro. Never red, never flashing. -->
+    <Style x:Key="PaperyBadgeStyle" TargetType="Border">
+        <Setter Property="Padding" Value="6,1,6,2" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource PaperyAccentBorderBrush}" />
+        <Setter Property="Background" Value="{ThemeResource PaperyAccentSubtleBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="PaperyBadgeTextStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource PaperyAccentBrush}" />
+    </Style>
+
+    <!-- Section titles on the home screen: small, quiet, above each group. -->
+    <Style x:Key="PaperySectionTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
     <!-- A keyboard key drawn as a keycap (thicker bottom edge, like a real key). -->
@@ -404,8 +465,8 @@
 
     <!-- A soft pill holding keycaps and a word (home screen shortcut chips). -->
     <Style x:Key="PaperyChipStyle" TargetType="Border">
-        <Setter Property="Padding" Value="10,6,14,6" />
-        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Padding" Value="8,5,12,5" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Background" Value="{ThemeResource PaperyCardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource PaperyCardBorderBrush}" />
