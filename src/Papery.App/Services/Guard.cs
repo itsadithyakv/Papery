@@ -19,7 +19,25 @@ internal static class Guard
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             Log.Error($"{what} failed", ex);
-            Failed?.Invoke(null, what);
+            Report(what);
         }
+    }
+
+    private static DateTime _lastReport;
+
+    /// <summary>
+    /// Tells the person something didn't work (once every few seconds at most, so a burst of errors
+    /// doesn't stack up dialogs). Also used for errors that reach the app's last safety net, which
+    /// used to be logged silently and left a button that "just did nothing".
+    /// </summary>
+    public static void Report(string what)
+    {
+        if (DateTime.UtcNow - _lastReport < TimeSpan.FromSeconds(4))
+        {
+            return;
+        }
+
+        _lastReport = DateTime.UtcNow;
+        Failed?.Invoke(null, what);
     }
 }

@@ -216,5 +216,6 @@ public partial class App : Application
         // A broken PDF or an unexpected glitch should never take the user's other documents down
         // with it. Problems inside the PDF engine are already turned into messages; this is the last net.
         e.Handled = true;
+        Guard.Report("That"); // "That didn't finish": better than a button that silently does nothing
     }
 }

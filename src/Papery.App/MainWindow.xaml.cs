@@ -76,8 +76,9 @@ public sealed partial class MainWindow : Window
     {
         if (_active && Root.XamlRoot != null)
         {
-            _ = Dialogs.ShowMessageAsync(Root.XamlRoot, "Something went wrong",
-                "Papery hit a problem and stopped what it was doing. Your files have not been changed.");
+            // Say what stopped, in the person's terms ("Compressing didn't finish"), not just "something".
+            _ = Dialogs.ShowMessageAsync(Root.XamlRoot, $"{what} didn't finish",
+                "Papery hit a problem and stopped. Your files have not been changed. Trying again usually works; if it keeps happening, Settings › Get help reaches the developer.");
         }
     }
 
