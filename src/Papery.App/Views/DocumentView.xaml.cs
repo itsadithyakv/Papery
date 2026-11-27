@@ -431,7 +431,11 @@ public sealed partial class DocumentView : UserControl
 
     // ================================================================= sidebar
 
-    private void OnSidebarToggle(object sender, RoutedEventArgs e) => SetSidebarOpen(SidebarToggle.IsChecked == true);
+    private void OnSidebarToggle(object sender, RoutedEventArgs e)
+    {
+        _sidebarHiddenForWidth = false; // the person chose: their choice wins at any width
+        SetSidebarOpen(SidebarToggle.IsChecked == true);
+    }
 
     private void SetSidebarOpen(bool open)
     {
@@ -592,7 +596,44 @@ public sealed partial class DocumentView : UserControl
     }
 
     /// <summary>The words beside Search, Print, Share and More give way first when the window is narrow, so the modes keep their room.</summary>
-    private void OnModeBarSizeChanged(object sender, SizeChangedEventArgs e) => ToolLabel.ShowWords(TopActions, e.NewSize.Width >= 1080);
+    private void OnModeBarSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ToolLabel.ShowWords(TopActions, e.NewSize.Width >= 1080);
+        FitSidebarToWidth(e.NewSize.Width);
+    }
+
+    // Below this width (a window snapped to half a laptop screen) the page needs the room more than the sidebar does.
+    private const double NarrowWidth = 900;
+    private bool _sidebarHiddenForWidth;
+
+    /// <summary>
+    /// Hides the sidebar while the window is narrow and brings it back when it's wide again, without
+    /// changing the saved choice. Opening it by hand while narrow is respected.
+    /// </summary>
+    private void FitSidebarToWidth(double width)
+    {
+        if (IsPresenting || _organise != null)
+        {
+            return;
+        }
+
+        bool narrow = width > 0 && width < NarrowWidth;
+        if (narrow && Sidebar.Visibility == Visibility.Visible && !_sidebarHiddenForWidth)
+        {
+            _sidebarHiddenForWidth = true;
+            Sidebar.Visibility = Visibility.Collapsed;
+            SidebarToggle.IsChecked = false;
+        }
+        else if (!narrow && _sidebarHiddenForWidth)
+        {
+            _sidebarHiddenForWidth = false;
+            if (AppServices.Settings.Current.SidebarOpen)
+            {
+                Sidebar.Visibility = Visibility.Visible;
+                SidebarToggle.IsChecked = true;
+            }
+        }
+    }
 
     /// <summary>Opens on a page with a search already run, for a result picked from a folder search.</summary>
     public void FindOnPage(int page, string query)

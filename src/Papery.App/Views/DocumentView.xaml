@@ -92,7 +92,9 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="2">
+                    <!-- Scrolls sideways when the window is narrow (half a laptop screen), like the other toolbars. -->
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Auto" Loaded="OnToolbarLoaded" VerticalScrollMode="Disabled">
+                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                         <ToggleButton x:Name="SidebarToggle" Style="{StaticResource ToolToggleButtonStyle}" controls:ToolLabel.Text="Sidebar" Click="OnSidebarToggle"
                                       AutomationProperties.Name="Show sidebar" ToolTipService.ToolTip="Show or hide the sidebar">
                             <FontIcon Glyph="&#xE8A0;" Style="{StaticResource ToolIconStyle}" />
@@ -161,6 +163,7 @@
                             </DropDownButton.Flyout>
                         </DropDownButton>
                     </StackPanel>
+                    </ScrollViewer>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
                         <Button AutomationProperties.Name="Save" x:Name="ViewSave" Style="{StaticResource PaperyPrimaryButtonStyle}" Margin="0,0,6,0" Click="OnAnnotateSave" Visibility="Collapsed" ToolTipService.ToolTip="Save your changes into this file (Ctrl+S)">
