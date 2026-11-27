@@ -67,33 +67,12 @@ public sealed partial class DocumentView : UserControl
         AddAccelerator((VirtualKey)187, VirtualKeyModifiers.Control, (_, a) => { Viewer.ZoomIn(); a.Handled = true; });
         AddAccelerator((VirtualKey)189, VirtualKeyModifiers.Control, (_, a) => { Viewer.ZoomOut(); a.Handled = true; });
 
-        // While presenting, these keys always change slides (whatever has focus). Otherwise they're left alone.
-        (VirtualKey Key, bool Forward)[] slideKeys =
-        [
-            (VirtualKey.Right, true), (VirtualKey.Down, true), (VirtualKey.Space, true), (VirtualKey.PageDown, true),
-            (VirtualKey.Left, false), (VirtualKey.Up, false), (VirtualKey.PageUp, false),
-        ];
-        foreach (var (key, forward) in slideKeys)
-        {
-            AddAccelerator(key, VirtualKeyModifiers.None, (_, a) =>
-            {
-                if (!IsPresenting)
-                {
-                    return;
-                }
+        AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.Shift, (_, a) => { EnterPresentation(fromStart: true); a.Handled = true; });
 
-                if (forward)
-                {
-                    Viewer.NextPage();
-                }
-                else
-                {
-                    Viewer.PreviousPage();
-                }
-
-                a.Handled = true;
-            });
-        }
+        // The slide show is its own surface; it handles every key itself while it's up.
+        Slides.ExitRequested += (_, _) => ExitPresentation();
+        Slides.LinkActivated += (_, link) => _ = OnLinkClickedAsync(link);
+        Slides.MoveToOtherScreenRequested += (_, _) => PresentationRequested?.Invoke(this, true);
     }
 
     /// <summary>Asks the window to enter (true) or leave (false) full screen for presenting.</summary>
@@ -261,7 +240,8 @@ public sealed partial class DocumentView : UserControl
             new("Reading mode: Light", "", () => SetReadingMode(ReadingMode.Light), Keywords: "colour normal", CanExecute: hasDoc),
             new("Reading mode: Dark", "", () => SetReadingMode(ReadingMode.Dark), Keywords: "night colour invert", CanExecute: hasDoc),
             new("Reading mode: Sepia", "", () => SetReadingMode(ReadingMode.Sepia), Keywords: "warm colour", CanExecute: hasDoc),
-            new("Present full screen", "", EnterPresentation, "F5", "slideshow fullscreen presentation", hasDoc),
+            new("Present from this page", "", () => EnterPresentation(), "F5", "slideshow fullscreen presentation", hasDoc),
+            new("Present from the start", "", () => EnterPresentation(fromStart: true), "Shift+F5", "slideshow fullscreen presentation beginning", hasDoc),
             new("Show or hide sidebar", "", () => SetSidebarOpen(Sidebar.Visibility != Visibility.Visible), Keywords: "thumbnails pane panel", CanExecute: hasDoc),
             new("Bookmarks", "", () => { SetSidebarOpen(true); SidebarTabs.SelectedIndex = BookmarksTabIndex; }, Keywords: "outline chapters contents", CanExecute: hasDoc),
             new("Copy selected text", "", CopySelection, "Ctrl+C", "clipboard", () => Viewer.Selection != null),
@@ -908,7 +888,8 @@ public sealed partial class DocumentView : UserControl
 
     // ================================================================= presentation
 
-    public void EnterPresentation()
+    /// <summary>Starts the slide show at the page being read (F5), or at the first page (Shift+F5).</summary>
+    public void EnterPresentation(bool fromStart = false)
     {
         if (_document == null || IsPresenting)
         {
@@ -916,43 +897,50 @@ public sealed partial class DocumentView : UserControl
         }
 
         _beforePresenting = (Viewer.ViewMode, Viewer.FitMode, Viewer.ZoomFactor);
-        ModeBar.Visibility = ToolbarArea.Visibility = Sidebar.Visibility = Visibility.Collapsed;
         Notice.IsOpen = false;
+
+        // Every shortcut of the reading view is off while presenting (Ctrl+F, zoom, F5 again from a
+        // clicker...): the slide show handles the keys itself, and Esc belongs to it.
+        foreach (var accelerator in KeyboardAccelerators)
+        {
+            accelerator.IsEnabled = false;
+        }
+
+        ModeBar.Visibility = ToolbarArea.Visibility = Visibility.Collapsed;
+        Slides.Start(_document, fromStart ? 0 : Viewer.CurrentPage);
         PresentationRequested?.Invoke(this, true);
-        Viewer.SetPresenting(true);
-        Viewer.SetViewMode(ViewMode.SinglePage);
-        Viewer.SetFitMode(FitMode.Page);
-        Viewer.FocusPages();
     }
 
     public void ExitPresentation()
     {
-        if (_beforePresenting is not { } before)
+        if (_beforePresenting == null)
         {
             return;
         }
 
         _beforePresenting = null;
-        int presentedPage = Viewer.CurrentPage; // stay on the slide the user stopped at
-        PresentationRequested?.Invoke(this, false); // restore the window first, so fitting uses its real size
-        ModeBar.Visibility = ToolbarArea.Visibility = Visibility.Visible;
-        SetSidebarOpen(AppServices.Settings.Current.SidebarOpen);
-        Viewer.SetPresenting(false);
-        Viewer.SetViewMode(before.Mode);
-        if (before.Fit == FitMode.None)
+        int presentedPage = Slides.CurrentPage; // come back on the slide the user stopped at
+        Slides.Stop();
+        PresentationRequested?.Invoke(this, false);
+        foreach (var accelerator in KeyboardAccelerators)
         {
-            Viewer.SetZoom(before.Zoom);
-        }
-        else
-        {
-            Viewer.SetFitMode(before.Fit);
+            accelerator.IsEnabled = true;
         }
 
+        ModeBar.Visibility = ToolbarArea.Visibility = Visibility.Visible;
         Viewer.GoToPage(presentedPage);
         Viewer.FocusPages();
     }
 
+    /// <summary>Set by the window: whether a second screen (a projector) is connected.</summary>
+    internal bool HasOtherScreen
+    {
+        set => Slides.HasOtherScreen = value;
+    }
+
     private void OnPresentClick(object sender, RoutedEventArgs e) => EnterPresentation();
+
+    private void OnPresentFromStartClick(object sender, RoutedEventArgs e) => EnterPresentation(fromStart: true);
 
     private void OnTourClick(object sender, RoutedEventArgs e) => StartTour();
 

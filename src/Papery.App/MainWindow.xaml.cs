@@ -574,6 +574,7 @@ public sealed partial class MainWindow : Window
 
     private async Task CloseTabAsync(TabViewItem tab)
     {
+        StopPresenting();
         if (tab.Content is Views.Tools.CompareView compare)
         {
             await compare.CloseAsync();
@@ -624,6 +625,12 @@ public sealed partial class MainWindow : Window
 
     private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        bool presentingTabShown = Tabs.SelectedItem is TabViewItem { Content: var content } && ReferenceEquals(content, _presentingView);
+        if (_presentingView != null && !presentingTabShown)
+        {
+            StopPresenting(); // e.g. a PDF double-clicked in Explorer arrived as a new tab mid-talk
+        }
+
         if (Tabs.SelectedItem is TabViewItem { Content: UIElement arriving })
         {
             Motion.FadeIn(arriving);
@@ -740,6 +747,18 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        if (enter && ReferenceEquals(_presentingView, view))
+        {
+            MoveToOtherScreen(); // asked again while presenting: the "other screen" button
+            return;
+        }
+
+        _presentingView = enter ? view : null;
+        if (enter)
+        {
+            view.HasOtherScreen = Microsoft.UI.Windowing.DisplayArea.FindAll().Count > 1;
+        }
+
         var strip = FindByName(Tabs, "TabContainerGrid");
         if (strip != null)
         {
@@ -751,6 +770,42 @@ public sealed partial class MainWindow : Window
         }
 
         AppWindow.SetPresenter(enter ? AppWindowPresenterKind.FullScreen : AppWindowPresenterKind.Overlapped);
+    }
+
+    private DocumentView? _presentingView;
+
+    /// <summary>
+    /// Ends a slide show before anything that would change what the full-screen window shows
+    /// (another tab, a file opened from Explorer, closing the tab), so the window is never left
+    /// full screen with no tabs and no way out.
+    /// </summary>
+    private void StopPresenting() => _presentingView?.ExitPresentation();
+
+    /// <summary>
+    /// Laptop plus projector: the slide show moves to the next screen and stays full screen there.
+    /// </summary>
+    private void MoveToOtherScreen()
+    {
+        var displays = Microsoft.UI.Windowing.DisplayArea.FindAll();
+        if (displays.Count < 2)
+        {
+            return;
+        }
+
+        var current = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest);
+        int index = 0;
+        for (int i = 0; i < displays.Count; i++)
+        {
+            if (displays[i].DisplayId.Value == current.DisplayId.Value)
+            {
+                index = i;
+            }
+        }
+
+        var next = displays[(index + 1) % displays.Count];
+        AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
+        AppWindow.Move(new Windows.Graphics.PointInt32(next.WorkArea.X + 40, next.WorkArea.Y + 40));
+        AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
     }
 
     private static FrameworkElement? FindByName(DependencyObject root, string name)
@@ -802,11 +857,11 @@ public sealed partial class MainWindow : Window
         new("Tour of the home screen", "", StartHomeTour, Keywords: "help tutorial guide learn"),
     ];
 
-    private void OnHelpShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { ShowHelp(); a.Handled = true; }
+    private void OnHelpShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { StopPresenting(); ShowHelp(); a.Handled = true; }
 
-    private void OnOpenShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { _ = PickAndOpenAsync(); a.Handled = true; }
+    private void OnOpenShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { StopPresenting(); _ = PickAndOpenAsync(); a.Handled = true; }
 
-    private void OnNewTabShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { AddHomeTab(); a.Handled = true; }
+    private void OnNewTabShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { StopPresenting(); AddHomeTab(); a.Handled = true; }
 
     private void OnCloseTabShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a)
     {
@@ -832,6 +887,7 @@ public sealed partial class MainWindow : Window
 
     private void OnCommandPaletteShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a)
     {
+        StopPresenting();
         var commands = new List<AppCommand>(GlobalCommands());
         if (Tabs.SelectedItem is TabViewItem { Content: DocumentView view })
         {

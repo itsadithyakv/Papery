@@ -25,3 +25,6 @@ dist/
 
 # Working copies the Claude agents use
 .claude/worktrees/
+
+# Screenshots from on-screen checks
+.shots/

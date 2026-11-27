@@ -12,6 +12,8 @@
       shot:file.png    capture the window to a PNG (works without a visible desktop)
       list             print the names of everything on screen
       size:WxH         resize the window
+      key:Name         press a key in Papery (a System.Windows.Forms.Keys name, e.g. Right, Next (Page Down), F5,
+                       Escape, B, D3; Shift+F5 for a chord). Brings the window to the front first
 
     Example:
       powershell -File tools/Drive-Papery.ps1 "select:Tools" "click:Compress" "wait:4" "shot:C:\temp\compress.png"
@@ -19,7 +21,7 @@
 param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Steps)
 
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Drawing, System.Windows.Forms
 Add-Type @'
 using System; using System.Runtime.InteropServices;
 public static class PaperyWin {
@@ -28,6 +30,8 @@ public static class PaperyWin {
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int command);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int ht, bool repaint);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
 }
 '@
 
@@ -79,6 +83,18 @@ foreach ($step in $Steps) {
                 if ($toggle) { $toggle.Toggle() }
                 else { (Get-Pattern $e ([Windows.Automation.SelectionItemPattern]::Pattern)).Select() }
             }
+        }
+        'key' {
+            [void][PaperyWin]::SetForegroundWindow($hwnd)
+            Start-Sleep -Milliseconds 120
+            $names = $arg -split '\+'
+            $codes = foreach ($n in $names) {
+                switch ($n) { 'Shift' { 0x10 } 'Ctrl' { 0x11 } 'Alt' { 0x12 } default { [int][Enum]::Parse([System.Windows.Forms.Keys], $n) } }
+            }
+            foreach ($c in $codes) { [PaperyWin]::keybd_event([byte]$c, 0, 0, [UIntPtr]::Zero) }
+            [array]::Reverse($codes)
+            foreach ($c in $codes) { [PaperyWin]::keybd_event([byte]$c, 0, 2, [UIntPtr]::Zero) }
+            Start-Sleep -Milliseconds 150
         }
         'toggle' { (Get-Pattern (Find-Named $arg) ([Windows.Automation.TogglePattern]::Pattern)).Toggle() }
         'select' { (Get-Pattern (Find-Named $arg) ([Windows.Automation.SelectionItemPattern]::Pattern)).Select() }
