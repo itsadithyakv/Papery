@@ -65,7 +65,11 @@ public sealed partial class DocumentView
     }
 
     /// <summary>Everything except filling existing fields is Pro.</summary>
+    // Signing and filling in a flat form (signature, initials, text, ticks, dates) is free: it is what most people
+    // open a PDF app for, and Windows' own reader already does it. Making forms and certified signing stay Pro.
     private async Task<bool> AllowSignAsync() => XamlRoot != null && await ProDialogs.RequireProAsync(XamlRoot, Tool("sign"));
+
+    private async Task<bool> AllowFormToolsAsync() => XamlRoot != null && await ProDialogs.RequireProAsync(XamlRoot, null);
 
     // ================================================================= clicking things onto a flat page
 
@@ -333,7 +337,7 @@ public sealed partial class DocumentView
 
     private async Task ArmAddFieldAsync(PdfFormFieldKind kind)
     {
-        if (!await AllowSignAsync() || !await CheckCanChangeAsync() || !await SaveAnnotationsFirstAsync("Adding a field"))
+        if (!await AllowFormToolsAsync() || !await CheckCanChangeAsync() || !await SaveAnnotationsFirstAsync("Adding a field"))
         {
             return;
         }
@@ -383,7 +387,7 @@ public sealed partial class DocumentView
     /// <summary>Looks for writing lines, tick boxes and empty boxes, shows them, and offers to make them fillable.</summary>
     private async Task FindFieldsAsync()
     {
-        if (_document is not { } document || !await AllowSignAsync() || !await CheckCanChangeAsync() || !await SaveAnnotationsFirstAsync("Finding fields"))
+        if (_document is not { } document || !await AllowFormToolsAsync() || !await CheckCanChangeAsync() || !await SaveAnnotationsFirstAsync("Finding fields"))
         {
             return;
         }
@@ -479,7 +483,7 @@ public sealed partial class DocumentView
 
     private async Task FlattenAsync()
     {
-        if (_document is not { } document || !await AllowSignAsync() || !await SaveAnnotationsFirstAsync("Flatten"))
+        if (_document is not { } document || !await AllowFormToolsAsync() || !await SaveAnnotationsFirstAsync("Flatten"))
         {
             return;
         }

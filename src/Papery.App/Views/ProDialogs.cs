@@ -18,7 +18,8 @@ internal static class ProDialogs
     /// <summary>Returns true if Pro is (now) unlocked.</summary>
     public static async Task<bool> RequireProAsync(XamlRoot root, ToolInfo? tool)
     {
-        if (AppServices.Pro.IsPro)
+        // A tool marked free in ToolCatalog is free everywhere it is used: the catalog is the one switch.
+        if (AppServices.Pro.IsPro || tool is { IsPro: false })
         {
             return true;
         }

@@ -312,7 +312,7 @@ public sealed partial class DocumentView
 
     private async Task CertifiedSignAsync()
     {
-        if (_document is not { } document || !await AllowSignAsync() || !await SaveAnnotationsFirstAsync("Signing"))
+        if (_document is not { } document || !await AllowFormToolsAsync() || !await SaveAnnotationsFirstAsync("Signing"))
         {
             return;
         }

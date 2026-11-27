@@ -121,6 +121,11 @@ public sealed partial class DocumentView : UserControl
         {
             ShowNotice("This file was damaged", "Papery repaired it so you can read it. Your original file has not been changed.", InfoBarSeverity.Warning);
         }
+        else if (WhyNotChangeableInPlace(FilePath) is { } why)
+        {
+            // Said now, not after someone has filled in a whole form and pressed Save.
+            ShowNotice(why, "You can read and fill it in as usual. Saving makes a new copy you choose where to keep.");
+        }
 
         AppServices.ViewState.AddRecent(FilePath);
         _ = JumpListService.AddRecentAsync(FilePath);
@@ -136,7 +141,7 @@ public sealed partial class DocumentView : UserControl
         }
 
         // A one-time, inline (not pop-up) offer of the tour for first-time users.
-        if (!document.WasRepaired && !settings.ViewerTourOffered)
+        if (!document.WasRepaired && !Notice.IsOpen && !settings.ViewerTourOffered)
         {
             AppServices.Settings.Update(s => s.ViewerTourOffered = true);
             ShowNotice("New to Papery?", "A one-minute tour shows where everything is.");
@@ -891,7 +896,7 @@ public sealed partial class DocumentView : UserControl
     /// <summary>Starts the slide show at the page being read (F5), or at the first page (Shift+F5).</summary>
     public void EnterPresentation(bool fromStart = false)
     {
-        if (_document == null || IsPresenting)
+        if (_document == null || IsPresenting || _organise != null) // Organise has its own board and shortcuts; present from the pages
         {
             return;
         }

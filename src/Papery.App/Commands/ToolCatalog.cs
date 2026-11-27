@@ -59,7 +59,7 @@ internal static class ToolCatalog
         new("draw", "Draw & stamp", "Pen, shapes and stamps", "", ToolFamily.Markup, IsPro: true, IsBuilt: true),
         new("edit", "Edit", "Text, images, page numbers", "", ToolFamily.Edit, IsPro: true, IsBuilt: true),
         new("fill", "Fill forms", "Type into any form", "", ToolFamily.Sign, IsPro: false, IsBuilt: true),
-        new("sign", "Sign", "Add your signature", "", ToolFamily.Sign, IsPro: true, IsBuilt: true),
+        new("sign", "Sign", "Add your signature", "", ToolFamily.Sign, IsPro: false, IsBuilt: true),
         new("images-to-pdf", "Images to PDF", "Photos become a PDF", "", ToolFamily.Convert, IsPro: true, IsBuilt: true),
         new("pdf-to-images", "PDF to images", "Pages and pictures out", "", ToolFamily.Convert, IsPro: true, IsBuilt: true),
         new("pdf-to-excel", "PDF to Excel", "Tables into a spreadsheet", "\uE80A", ToolFamily.Convert, IsPro: true, IsBuilt: true),

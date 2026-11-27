@@ -514,9 +514,9 @@ public sealed partial class DocumentView
             return true;
         }
 
-        if (AppServices.Settings.Current.AlwaysSaveCopy)
+        if (AppServices.Settings.Current.AlwaysSaveCopy || WhyNotChangeableInPlace(FilePath) != null)
         {
-            return await MoveToCopyAsync();
+            return await MoveToCopyAsync(); // an email attachment, a read-only file...: "Change it" could only fail
         }
 
         var always = new CheckBox { Content = "Always save a copy" };
@@ -551,6 +551,65 @@ public sealed partial class DocumentView
         _overwriteOk = true;
         return true;
     }
+
+    /// <summary>
+    /// Why this file can't be changed where it is (a sentence for the person), or null if it can.
+    /// Email attachments opened straight from Outlook or a browser live in temporary folders that
+    /// are emptied without warning, and are often read-only.
+    /// </summary>
+    internal static string? WhyNotChangeableInPlace(string path)
+    {
+        try
+        {
+            string full = Path.GetFullPath(path);
+            // A packaged app's GetTempPath is its own redirected folder, so the user's real temp folder is checked too.
+            string[] tempFolders =
+            [
+                Path.GetTempPath(),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp"),
+            ];
+            bool inTemp = tempFolders.Any(t => IsInside(full, t))
+                || full.Contains(@"\INetCache\", StringComparison.OrdinalIgnoreCase)
+                || full.Contains(@"\Content.Outlook\", StringComparison.OrdinalIgnoreCase)
+                || full.Contains(@"\Olk\Attachments\", StringComparison.OrdinalIgnoreCase);
+
+            // Papery's own working files (new documents, recovered copies) are not someone's attachment.
+            string[] ours =
+            [
+                Windows.Storage.ApplicationData.Current.LocalFolder.Path,
+                Windows.Storage.ApplicationData.Current.TemporaryFolder.Path,
+                Path.Combine(Path.GetTempPath(), "Papery"),
+            ];
+            bool papersOwn = ours.Any(o => IsInside(full, o));
+            if (inTemp && !papersOwn)
+            {
+                return "This is a temporary copy, likely an email attachment";
+            }
+
+            if (File.GetAttributes(full).HasFlag(FileAttributes.ReadOnly))
+            {
+                return "This file is read-only";
+            }
+
+            using (new FileStream(full, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+            {
+            }
+
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return "Papery can't change this file where it is";
+        }
+        catch (IOException)
+        {
+            return null; // in use elsewhere right now: the save itself checks again and explains
+        }
+    }
+
+    /// <summary>True if <paramref name="path"/> is inside <paramref name="folder"/> (whole folder names: "Temp\Papery" doesn't contain "Temp\PaperyCheck").</summary>
+    private static bool IsInside(string path, string folder) =>
+        path.StartsWith(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
     private (DateTime Written, long Length)? _fileStamp;
 
