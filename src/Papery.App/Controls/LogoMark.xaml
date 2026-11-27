@@ -1,6 +1,8 @@
 <!--
-  Papery's mark, the same as the app icon: a coral rounded square with a white folded page.
-  Drawn with shapes so it stays crisp at any size. Brand coral in every theme, like the icon.
+  Papery's mark, the same as the app icon: a sheet of paper with its corner folded down, cut so the
+  sheet is the letter P, with a second sheet behind it, on a sky-blue plate.
+  Drawn with shapes so it stays crisp at any size. Brand sky in every theme, like the icon.
+  The path data comes from tools/make_icons.py (it prints it), so the icon files and this stay the same.
   Decorative: hidden from Narrator (the surrounding text says what's going on).
 -->
 <UserControl
@@ -12,9 +14,36 @@
 
     <Viewbox Stretch="Uniform">
         <Canvas Width="100" Height="100">
-            <Rectangle Width="100" Height="100" RadiusX="20" RadiusY="20" Fill="#E5533D" />
-            <Path Data="M 27,19 L 57,19 L 73,35 L 73,81 L 27,81 Z" Fill="#FFFFFF" />
-            <Path Data="M 57,19 L 73,35 L 57,35 Z" Fill="#FACDC4" />
+            <!-- The plate -->
+            <Rectangle Width="100" Height="100" RadiusX="23" RadiusY="23">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                        <GradientStop Color="#56BEFF" Offset="0" />
+                        <GradientStop Color="#0B6FCC" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <!-- The sheet behind -->
+            <Path Fill="#4AFFFFFF"
+                  Data="M 33,33.5 A 5.5,5.5 0 0 1 38.5,28 L 76.5,28 A 5.5,5.5 0 0 1 82,33.5 L 82,83.5 A 6.5,6.5 0 0 1 75.5,90 L 38.5,90 A 5.5,5.5 0 0 1 33,84.5 Z" />
+            <!-- The front sheet: a page that is also a P -->
+            <Path Data="M 22,18.5 A 5.5,5.5 0 0 1 27.5,13 L 52.96,13 A 2.5,2.5 0 0 1 54.73,13.73 L 75.27,34.27 A 2.5,2.5 0 0 1 76,36.04 L 76,55.5 A 5.5,5.5 0 0 1 70.5,61 L 48,61 A 2,2 0 0 0 46,63 L 46,80.5 A 5.5,5.5 0 0 1 40.5,86 L 27.5,86 A 5.5,5.5 0 0 1 22,80.5 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0.3,0.1" EndPoint="0.7,0.9">
+                        <GradientStop Color="#FFFFFF" Offset="0" />
+                        <GradientStop Color="#E8F4FF" Offset="1" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
+            <!-- The folded corner -->
+            <Path Data="M 54,19.04 A 2.5,2.5 0 0 1 58.27,17.27 L 71.73,30.73 A 2.5,2.5 0 0 1 69.96,35 L 58.5,35 A 4.5,4.5 0 0 1 54,30.5 Z">
+                <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                        <GradientStop Color="#A8D8FC" Offset="0" />
+                        <GradientStop Color="#60B6F6" Offset="1" />
+                    </LinearGradientBrush>
+                </Path.Fill>
+            </Path>
         </Canvas>
     </Viewbox>
 </UserControl>
