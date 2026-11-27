@@ -1,1 +1,11 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#E5533D"/><path d="M27 19H57L73 35V81H27Z" fill="#FFF"/><path d="M57 19L73 35H57Z" fill="#FACDC4"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="plate" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#56BEFF"/><stop offset="1" stop-color="#0B6FCC"/></linearGradient>
+    <linearGradient id="sheet" x1="0.3" y1="0.1" x2="0.7" y2="0.9"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E8F4FF"/></linearGradient>
+    <linearGradient id="flap" x1="54" y1="35" x2="76" y2="13" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A8D8FC"/><stop offset="1" stop-color="#60B6F6"/></linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="23" fill="url(#plate)"/>
+  <path d="M 33.00,33.50 A 5.5,5.5 0 0 1 38.50,28.00 L 76.50,28.00 A 5.5,5.5 0 0 1 82.00,33.50 L 82.00,83.50 A 6.5,6.5 0 0 1 75.50,90.00 L 38.50,90.00 A 5.5,5.5 0 0 1 33.00,84.50 Z" fill="#FFFFFF" fill-opacity="0.29"/>
+  <path d="M 22.00,18.50 A 5.5,5.5 0 0 1 27.50,13.00 L 52.96,13.00 A 2.5,2.5 0 0 1 54.73,13.73 L 75.27,34.27 A 2.5,2.5 0 0 1 76.00,36.04 L 76.00,55.50 A 5.5,5.5 0 0 1 70.50,61.00 L 48.00,61.00 A 2,2 0 0 0 46.00,63.00 L 46.00,80.50 A 5.5,5.5 0 0 1 40.50,86.00 L 27.50,86.00 A 5.5,5.5 0 0 1 22.00,80.50 Z" fill="url(#sheet)"/>
+  <path d="M 54.00,19.04 A 2.5,2.5 0 0 1 58.27,17.27 L 71.73,30.73 A 2.5,2.5 0 0 1 69.96,35.00 L 58.50,35.00 A 4.5,4.5 0 0 1 54.00,30.50 Z" fill="url(#flap)"/>
+</svg>
