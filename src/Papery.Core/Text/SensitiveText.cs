@@ -30,6 +30,20 @@ public static partial class SensitiveText
     [GeneratedRegex(@"(?<![\w.])\+?\(?\d[\d ()\-.]{7,}\d(?!\w)", RegexOptions.CultureInvariant)]
     private static partial Regex PhonePattern();
 
+    // Money: a decimal point with exactly two digits after it ("1,690.00", "64.35").
+    [GeneratedRegex(@"\.\d{2}(?!\d)", RegexOptions.CultureInvariant)]
+    private static partial Regex MoneyPattern();
+
+    /// <summary>
+    /// A phone number has 9 to 15 digits (15 is the international maximum) and no prices in it. Without this,
+    /// amounts side by side in a table ("1,690.00 728.20": the text of a statement row) were marked as phones.
+    /// </summary>
+    private static bool IsPhone(string value)
+    {
+        int digits = value.Count(char.IsAsciiDigit);
+        return digits is >= 9 and <= 15 && !MoneyPattern().IsMatch(value);
+    }
+
     // 13 to 19 digits, in groups split by single spaces or dashes.
     [GeneratedRegex(@"(?<![\d\-])\d(?:[ \-]?\d){12,18}(?![\d\-])", RegexOptions.CultureInvariant)]
     private static partial Regex CardPattern();
@@ -73,7 +87,7 @@ public static partial class SensitiveText
 
         if (kinds.HasFlag(SensitiveKind.Phone))
         {
-            Add(PhonePattern(), SensitiveKind.Phone);
+            Add(PhonePattern(), SensitiveKind.Phone, IsPhone);
         }
 
         if (kinds.HasFlag(SensitiveKind.CardNumber))
@@ -93,6 +107,11 @@ public static partial class SensitiveText
             Add(PanPattern(), SensitiveKind.IdNumber);
             Add(AadhaarPattern(), SensitiveKind.IdNumber, value => PassesVerhoeff(Digits(value)));
         }
+
+        // The digits of a card number or IBAN also look like a phone number; one mark for them is enough.
+        var exact = found.Where(m => m.Kind is SensitiveKind.CardNumber or SensitiveKind.BankAccount).ToList();
+        found.RemoveAll(m => m.Kind == SensitiveKind.Phone
+            && exact.Any(x => m.Index < x.Index + x.Length && x.Index < m.Index + m.Length));
 
         found.Sort((a, b) => a.Index.CompareTo(b.Index));
         return found;

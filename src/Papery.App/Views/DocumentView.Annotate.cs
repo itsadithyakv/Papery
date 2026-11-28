@@ -728,6 +728,7 @@ public sealed partial class DocumentView
 
         var box = new TextBox { Text = current, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90, Width = 360, IsSpellCheckEnabled = true };
         var dialog = new ContentDialog { Title = title, Content = box, PrimaryButtonText = "OK", CloseButtonText = "Cancel" };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, title); // Narrator says "Note, edit", not just "edit"
         dialog.Opened += (_, _) => box.Focus(FocusState.Programmatic);
         return await Dialogs.ShowAsync(dialog, XamlRoot) == ContentDialogResult.Primary ? box.Text : null;
     }

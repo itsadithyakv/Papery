@@ -27,6 +27,155 @@ internal static class StoreDocs
         Invoice(Path.Combine(folder, "Invoice INV-2041 Harbor & Pine.pdf"));
         Agreement(Path.Combine(folder, "Service agreement - Maple Street Bakery.pdf"));
         Report(Path.Combine(folder, "Q3 2026 report.pdf"));
+        Statement(Path.Combine(folder, "Statement November 2026 - Alex Morgan.pdf"));
+        Deck(Path.Combine(folder, "Q3 2026 review - slides.pdf"));
+    }
+
+    /// <summary>
+    /// A bank statement full of private details, for the redaction screenshot. The details are fictional but
+    /// shaped like the real thing (the IBAN and card number pass their check digits), so Find what to remove
+    /// finds them, as it would on a real statement.
+    /// </summary>
+    public static void Statement(string path)
+    {
+        var doc = new SharpDoc();
+        doc.Info.Title = "Statement";
+        var page = AddPage(doc, A4);
+        using var g = XGraphics.FromPdfPage(page);
+        double right = Right(page);
+
+        g.DrawRectangle(Navy, Margin, Margin, 30, 30);
+        g.DrawString("Riverton Bank", H2, Navy, Margin + 42, Margin + 2, XStringFormats.TopLeft);
+        g.DrawString("Current account statement", Small, Grey, Margin + 42, Margin + 19, XStringFormats.TopLeft);
+        g.DrawString("1 - 30 November 2026", Body, Grey, right, Margin + 8, XStringFormats.TopRight);
+
+        double y = Margin + 80;
+        string[] who = ["Alex Morgan", "18 Maple Street", "Riverton, RT4 2AB", "alex.morgan@example.com", "+44 7700 900123"];
+        for (int i = 0; i < who.Length; i++)
+        {
+            g.DrawString(who[i], i == 0 ? BodyBold : Body, Navy, Margin, y + (i * 15), XStringFormats.TopLeft);
+        }
+
+        g.DrawString("Account", Small, Grey, Margin + 300, y, XStringFormats.TopLeft);
+        g.DrawString("GB82 WEST 1234 5698 7654 32", Body, Navy, Margin + 300, y + 14, XStringFormats.TopLeft);
+        g.DrawString("Debit card", Small, Grey, Margin + 300, y + 38, XStringFormats.TopLeft);
+        g.DrawString("4111 1111 1111 1111", Body, Navy, Margin + 300, y + 52, XStringFormats.TopLeft);
+
+        y += 110;
+        (string Date, string What, string Out, string In, string Balance)[] rows =
+        [
+            ("1 Nov", "Opening balance", "", "", "2,418.20"),
+            ("3 Nov", "Harbor & Pine Design Co.", "1,690.00", "", "728.20"),
+            ("6 Nov", "Card payment: Riverton Market", "64.35", "", "663.85"),
+            ("10 Nov", "Salary: Maple Street Bakery", "", "2,950.00", "3,613.85"),
+            ("14 Nov", "Direct debit: Riverton Energy", "88.00", "", "3,525.85"),
+            ("18 Nov", "Transfer from savings", "", "500.00", "4,025.85"),
+            ("21 Nov", "Card payment: Quay Lane Books", "23.99", "", "4,001.86"),
+            ("27 Nov", "Rent: 18 Maple Street", "1,150.00", "", "2,851.86"),
+        ];
+        double[] cols = [Margin, Margin + 60, Margin + 300, Margin + 370, right];
+        g.DrawRectangle(Band, Margin, y, right - Margin, 22);
+        g.DrawString("Date", Small, Grey, cols[0] + 6, y + 7, XStringFormats.TopLeft);
+        g.DrawString("Description", Small, Grey, cols[1], y + 7, XStringFormats.TopLeft);
+        g.DrawString("Paid out", Small, Grey, cols[2], y + 7, XStringFormats.TopLeft);
+        g.DrawString("Paid in", Small, Grey, cols[3], y + 7, XStringFormats.TopLeft);
+        g.DrawString("Balance", Small, Grey, cols[4] - 6, y + 7, XStringFormats.TopRight);
+        y += 22;
+        foreach (var r in rows)
+        {
+            g.DrawString(r.Date, Body, Navy, cols[0] + 6, y + 8, XStringFormats.TopLeft);
+            g.DrawString(r.What, Body, Navy, cols[1], y + 8, XStringFormats.TopLeft);
+            g.DrawString(r.Out, Body, Navy, cols[2], y + 8, XStringFormats.TopLeft);
+            g.DrawString(r.In, Body, Navy, cols[3], y + 8, XStringFormats.TopLeft);
+            g.DrawString(r.Balance, Body, Navy, cols[4] - 6, y + 8, XStringFormats.TopRight);
+            y += 28;
+            g.DrawLine(Hair, Margin, y, right, y);
+        }
+
+        y += 30;
+        DrawWrapped(g, "Questions about your statement? Call us on +44 7700 900456 or write to help@riverton-bank.example. Riverton Bank will never ask for your full card number or PIN.", Small, Grey, Margin, y, right - Margin);
+        doc.Save(path);
+    }
+
+    /// <summary>A short 16:9 slide deck, as exported from a presentation app, for the slide show screenshot.</summary>
+    public static void Deck(string path)
+    {
+        var doc = new SharpDoc();
+        doc.Info.Title = "Q3 2026 review";
+        var size = new XSize(960, 540);
+        var big = new XFont("Arial", 54, XFontStyleEx.Bold);
+        var title = new XFont("Arial", 34, XFontStyleEx.Bold);
+        var text = new XFont("Arial", 20);
+        var label = new XFont("Arial", 13);
+        var white = XBrushes.White;
+
+        // 1. Title
+        var page = AddPage(doc, size);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            g.DrawRectangle(Navy, 0, 0, size.Width, size.Height);
+            g.DrawRectangle(Teal, 70, 300, 70, 5);
+            g.DrawString("QUARTERLY REVIEW", label, new XSolidBrush(XColor.FromArgb(150, 220, 212)), 70, 170, XStringFormats.TopLeft);
+            g.DrawString("Q3 2026", big, white, 70, 195, XStringFormats.TopLeft);
+            g.DrawString("Maple Street Bakery", new XFont("Arial", 24), white, 70, 325, XStringFormats.TopLeft);
+        }
+
+        // 2. Revenue chart
+        page = AddPage(doc, size);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            g.DrawString("Revenue grew every month", title, Navy, 70, 60, XStringFormats.TopLeft);
+            g.DrawString("\u00a3 thousands, April to September", text, Grey, 70, 108, XStringFormats.TopLeft);
+            (string M, double V)[] months = [("Apr", 36), ("May", 38), ("Jun", 40.5), ("Jul", 44), ("Aug", 47.5), ("Sep", 50.5)];
+            double baseY = 460, chartH = 260, slot = 820.0 / months.Length;
+            for (int i = 0; i < months.Length; i++)
+            {
+                double h = months[i].V / 55 * chartH, x = 70 + (i * slot) + (slot * 0.2);
+                g.DrawRectangle(i >= 3 ? Teal : TealSoft, x, baseY - h, slot * 0.6, h);
+                g.DrawString(months[i].V.ToString("0.#", CultureInfo.InvariantCulture), label, Navy, x + (slot * 0.3), baseY - h - 20, XStringFormats.TopCenter);
+                g.DrawString(months[i].M, label, Grey, x + (slot * 0.3), baseY + 8, XStringFormats.TopCenter);
+            }
+        }
+
+        // 3. What worked
+        page = AddPage(doc, size);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            g.DrawString("What worked", title, Navy, 70, 60, XStringFormats.TopLeft);
+            string[] points = ["Online ordering: 41% of orders now", "Friday late opening: +\u00a31,900 a month", "Wholesale to two caf\u00e9s: 12% of sales"];
+            for (int i = 0; i < points.Length; i++)
+            {
+                g.DrawEllipse(Teal, 76, 168 + (i * 70), 12, 12);
+                g.DrawString(points[i], new XFont("Arial", 26), Navy, 104, 160 + (i * 70), XStringFormats.TopLeft);
+            }
+        }
+
+        // 4. Plans
+        page = AddPage(doc, size);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            g.DrawString("Plans for Q4", title, Navy, 70, 60, XStringFormats.TopLeft);
+            (string Head, string Text)[] plans = [("Christmas", "Pre-orders from 1 Nov"), ("Second oven", "+1/3 weekend capacity"), ("New brand", "Live in December")];
+            for (int i = 0; i < plans.Length; i++)
+            {
+                double x = 70 + (i * 280);
+                g.DrawRectangle(Band, x, 170, 250, 230);
+                g.DrawRectangle(Teal, x, 170, 250, 6);
+                g.DrawString(plans[i].Head, new XFont("Arial", 24, XFontStyleEx.Bold), Navy, x + 22, 200, XStringFormats.TopLeft);
+                DrawWrapped(g, plans[i].Text, text, Grey, x + 22, 245, 210);
+            }
+        }
+
+        // 5. Thanks
+        page = AddPage(doc, size);
+        using (var g = XGraphics.FromPdfPage(page))
+        {
+            g.DrawRectangle(Navy, 0, 0, size.Width, size.Height);
+            g.DrawString("Thank you", big, white, size.Width / 2, 220, XStringFormats.TopCenter);
+            g.DrawString("Questions?", new XFont("Arial", 24), new XSolidBrush(XColor.FromArgb(150, 220, 212)), size.Width / 2, 300, XStringFormats.TopCenter);
+        }
+
+        doc.Save(path);
     }
 
     private static double Right(PdfPage page) => page.Width.Point - Margin;
@@ -239,6 +388,10 @@ internal static class StoreDocs
             ("Customers", "Reviews average 4.8 from 212 ratings. The most common praise is for the sourdough and the staff; the most common complaint is the Saturday queue."),
             ("Costs", "Flour and butter prices rose 6% in the quarter. Energy costs fell slightly after the move to a fixed tariff in July. Wages are 38% of revenue."),
             ("Team", "Eleven people work at the bakery: six bakers, four in the shop and one on deliveries and wholesale. Two new starters joined in September."),
+            ("Suppliers", "Flour now comes from a mill forty miles away on a fixed yearly price. Butter and eggs come from two farms in the county, delivered twice a week."),
+            ("Wholesale", "Two cafes take bread six days a week. A third has asked for pastries from January, which the second oven would make possible."),
+            ("Equipment", "The proving cabinet was replaced in August. The delivery van passed its service and should last another two years."),
+            ("Appendix: figures", "Monthly revenue, orders and average basket for the quarter, as reported by the till and the website."),
         ];
         foreach (var (title, text) in more)
         {

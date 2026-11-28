@@ -30,16 +30,15 @@ SKY_ON_DARK = (91, 187, 255)
 CARD_W = 3000              # the card: 78% of the frame wide
 CARD_TOP = 510
 RADIUS = 36
-RIM = 12                   # the glass edge around the card
 
 # (file, screenshot, theme, headline, the word in sky blue, the quiet line, how the card looks at the window).
 # zoom 1 shows the window's full width; left and top (fractions of the screenshot) say where a zoomed card looks.
 # Store order: best first. Image one is hero(), below.
 SLIDES = [
-    ('02-every-tool', '01-home-tools', 'Light', 'Every PDF tool. One app.', 'One', 'Free to read and sign. Pay once for the rest.', dict(zoom=1.18, left=0.1)),
+    ('02-home', '01-home-tools', 'Light', 'Pick up where you left off', 'left', 'Recent files first, and a search that knows what you mean', dict(zoom=1.18, left=0.1)),
     ('03-tools-pane', '02-reading', 'Light', 'The right tool, right there', 'right', 'Find any tool by name, beside your page', dict()),
     ('04-redact', '07-redact', 'Light', 'Private stays private', 'private', 'Redaction that really removes it', dict(zoom=1.3)),
-    ('05-organise', '03-organise', 'Light', 'Pages in the right order', 'order', 'Reorder, turn, delete and extract', dict(zoom=1.95)),
+    ('05-organise', '03-organise', 'Light', 'Pages in the right order', 'order', 'Reorder, turn, delete and extract', dict(zoom=1.1, left=0.02)),
     ('06-merge', '06-merge', 'Light', 'Many files, one PDF', 'one', 'With a bookmark for each file', dict(zoom=1.3, left=0.13, top=0.045)),
     ('07-compress', '05-compress', 'Light', 'Smaller files, still sharp', 'Smaller', 'Fit under any size you choose', dict(zoom=1.5, left=0.167, top=0.145)),
     ('08-filters', '09-filters', 'Light', 'Scans, cleaned up', 'cleaned', 'Whiter paper, darker text, no shadows', dict(zoom=1.25, left=0.1, top=0.13)),
@@ -100,22 +99,15 @@ def load(shot, theme):
 
 
 def card(img, shot, x, y, w, h, scale, sx=0.0, sy=0.0, dark=False):
-    """Shows the part of `shot` that starts at (sx, sy), at `scale` times its size, in a rounded, glass-edged
-    card at (x, y, w, h). The card may run off the right and the bottom of the frame."""
+    """Shows the part of `shot` that starts at (sx, sy), at `scale` times its size, in a rounded card at
+    (x, y, w, h), lifted by a soft shadow only: no outline or glass edge. It may run off the right and bottom."""
     part = shot.crop((round(sx), round(sy), round(sx + w / scale), round(sy + h / scale))).resize((w, h), Image.LANCZOS)
     tint = (4, 12, 24) if dark else (16, 58, 116)
     soft_shadow(img, (x + 50, y + 80, x + w - 50, y + h), RADIUS, 100, 80, colour=tint, alpha=110 if dark else 84)   # wide and soft
     soft_shadow(img, (x + 6, y + 8, x + w - 6, y + h), RADIUS, 18, 12, colour=tint, alpha=70)                         # close
-    rim = Image.new('RGBA', (w + RIM * 2, h + RIM * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(rim).rounded_rectangle((0, 0, w + RIM * 2 - 1, h + RIM * 2 - 1), radius=RADIUS + RIM,
-                                          fill=(255, 255, 255, 34 if dark else 120),
-                                          outline=(255, 255, 255, 60 if dark else 200), width=2)
-    img.alpha_composite(rim, (x - RIM, y - RIM))
     mask = Image.new('L', (w * 2, h * 2), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), radius=RADIUS * 2, fill=255)
     img.paste(part, (x, y), mask.resize((w, h), Image.LANCZOS))
-    ImageDraw.Draw(img, 'RGBA').rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=RADIUS,
-                                                  outline=(255, 255, 255, 40) if dark else (18, 44, 78, 56), width=2)
 
 
 def window(img, shot, dark, zoom=1.0, left=0.0, top=0.0, fit=False):
@@ -165,30 +157,31 @@ def slide(name, shot, theme, text, accent, below, look):
 # ---------------------------------------------------------------- the hero
 
 def hero():
-    """Image one: the promise, big, beside a real contract that has just been signed and dated."""
+    """Image one, the one most people judge Papery by: what it is, not one feature. The whole window (a real
+    contract just signed, the toolbar and the tools pane) beside a broad promise; free signing is the
+    supporting line."""
     img = deep_sky()
     shot = load('11-signed', 'Light')
-    k = shot.width / 2400            # the positions below were measured on a 2400-wide screenshot
 
-    # The end of the contract: its last clauses, then "Alex Morgan" on the signature line and today's date.
-    # Runs off the right and bottom; the crop stays inside the capture, so no edge of the window shows.
-    x, y = 1590, 300
-    card(img, shot, x, y, W - x + 140, H - y + 140, 1.55 / k, sx=170 * k, sy=250 * k)
+    # The whole window, so the app itself is the picture; nothing cut off.
+    scale = 2304 / shot.width
+    w, h = round(shot.width * scale), round(shot.height * scale)
+    card(img, shot, 1440, (H - h) // 2 + 40, w, h, scale)
 
     draw = ImageDraw.Draw(img, 'RGBA')
-    left = 210
-    img.alpha_composite(mark(132), (left, 300))      # whose app this is
-    draw.text((left + 132 + 36, 300 + 66), 'Papery', font=font(92, 'Semibold Display'), fill=WHITE, anchor='lm')
+    left = 170
+    img.alpha_composite(mark(120), (left, 430))      # whose app this is
+    draw.text((left + 120 + 32, 430 + 60), 'Papery', font=font(88, 'Semibold Display'), fill=WHITE, anchor='lm')
 
-    big = font(272, 'Bold Display')
-    draw.text((left - 8, 900), 'Sign PDFs', font=big, fill=WHITE, anchor='ls')
-    draw.text((left - 8, 1230), 'for free.', font=big, fill=WHITE, anchor='ls')
+    big = font(200, 'Bold Display')
+    draw.text((left - 6, 960), 'Read, sign,', font=big, fill=WHITE, anchor='ls')
+    draw.text((left - 6, 1200), 'edit, merge.', font=big, fill=WHITE, anchor='ls')
 
-    line = font(78, 'Regular')
+    line = font(74, 'Regular')
     soft = (232, 244, 255)
-    draw.text((left, 1530), 'Draw, type or import your signature.', font=line, fill=soft, anchor='ls')
-    draw.text((left, 1640), 'Fill in forms too.', font=line, fill=soft, anchor='ls')
-    save(img, '01-sign')
+    draw.text((left, 1420), 'Every PDF tool in one calm app.', font=line, fill=soft, anchor='ls')
+    draw.text((left, 1525), 'Free to read and sign.', font=line, fill=soft, anchor='ls')
+    save(img, '01-papery')
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@
       shot:file.png    capture the window to a PNG (works without a visible desktop)
       list             print the names of everything on screen
       size:WxH         resize the window
+      value:Name=n     set a slider to n
       key:Name         press a key in Papery (a System.Windows.Forms.Keys name, e.g. Right, Next (Page Down), F5,
                        Escape, B, D3; Shift+F5 for a chord). Brings the window to the front first
 
@@ -95,6 +96,10 @@ foreach ($step in $Steps) {
             [array]::Reverse($codes)
             foreach ($c in $codes) { [PaperyWin]::keybd_event([byte]$c, 0, 2, [UIntPtr]::Zero) }
             Start-Sleep -Milliseconds 150
+        }
+        'value' {
+            $nv = $arg -split '=', 2
+            (Get-Pattern (Find-Named $nv[0]) ([Windows.Automation.RangeValuePattern]::Pattern)).SetValue([double]$nv[1])
         }
         'toggle' { (Get-Pattern (Find-Named $arg) ([Windows.Automation.TogglePattern]::Pattern)).Toggle() }
         'select' { (Get-Pattern (Find-Named $arg) ([Windows.Automation.SelectionItemPattern]::Pattern)).Select() }

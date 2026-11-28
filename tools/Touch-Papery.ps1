@@ -10,9 +10,10 @@
     powershell -File tools/Touch-Papery.ps1 drag 800 900 800 400
     powershell -File tools/Touch-Papery.ps1 pinch 1200 800 100 300      # fingers from 100 px apart to 300 px apart
     powershell -File tools/Touch-Papery.ps1 twofingerdrag 1200 900 1200 500
+    powershell -File tools/Touch-Papery.ps1 circle 800 600 200 120          # one finger round an ellipse
 #>
 param(
-    [Parameter(Mandatory, Position = 0)][ValidateSet('tap', 'doubletap', 'hold', 'drag', 'pinch', 'twofingerdrag')][string]$Gesture,
+    [Parameter(Mandatory, Position = 0)][ValidateSet('tap', 'doubletap', 'hold', 'drag', 'pinch', 'twofingerdrag', 'circle')][string]$Gesture,
     [Parameter(ValueFromRemainingArguments = $true)][int[]]$Numbers
 )
 $ErrorActionPreference = 'Stop'
@@ -60,6 +61,14 @@ public static class PaperyTouch {
     for (int i = 1; i <= steps; i++) { Thread.Sleep(12); Send(Make(0, x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps, UPDATE | INRANGE | INCONTACT)); }
     Send(Make(0, x2, y2, UP));
   }
+  // One finger round an ellipse centred on (cx, cy): a pen-style loop.
+  public static void Circle(int cx, int cy, int rx, int ry) {
+    int steps = 48; double a0 = -1.2;
+    Func<int, POINT> at = i => { double a = a0 + (2 * Math.PI * 1.08) * i / steps; var p = new POINT(); p.X = cx + (int)(rx * Math.Cos(a)); p.Y = cy + (int)(ry * Math.Sin(a)); return p; };
+    var s = at(0); Send(Make(0, s.X, s.Y, DOWN | INRANGE | INCONTACT));
+    for (int i = 1; i <= steps; i++) { Thread.Sleep(12); var p = at(i); Send(Make(0, p.X, p.Y, UPDATE | INRANGE | INCONTACT)); }
+    var e = at(steps); Send(Make(0, e.X, e.Y, UP));
+  }
   // Two fingers: each moves from (ax,ay)->(bx,by) for finger 0 and (cx,cy)->(dx,dy) for finger 1.
   public static void Two(int ax, int ay, int bx, int by, int cx, int cy, int dx, int dy, int steps) {
     Send(Make(0, ax, ay, DOWN | INRANGE | INCONTACT), Make(1, cx, cy, DOWN | INRANGE | INCONTACT));
@@ -85,6 +94,7 @@ switch ($Gesture) {
         $cx = $numbers[0]; $cy = $numbers[1]; $from = [int]($numbers[2] / 2); $to = [int]($numbers[3] / 2)
         [PaperyTouch]::Two($cx - $from, $cy, $cx - $to, $cy, $cx + $from, $cy, $cx + $to, $cy, 30)
     }
+    'circle' { [PaperyTouch]::Circle($numbers[0], $numbers[1], $numbers[2], $numbers[3]) }
     'twofingerdrag' {
         [PaperyTouch]::Two($numbers[0] - 60, $numbers[1], $numbers[2] - 60, $numbers[3], $numbers[0] + 60, $numbers[1], $numbers[2] + 60, $numbers[3], 30)
     }

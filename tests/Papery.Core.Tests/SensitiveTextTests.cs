@@ -51,6 +51,32 @@ public sealed class SensitiveTextTests
         Assert.Equal([SensitiveKind.Phone, SensitiveKind.Email], found.Select(m => m.Kind));
     }
 
+    [Theory]
+    [InlineData("3 Nov Harbor & Pine 1,690.00 728.20")]   // a statement row: two amounts side by side
+    [InlineData("Paid 64.35 663.85")]
+    [InlineData("Total 4,056.00 GBP 1,234.56")]
+    public void Money_in_a_table_is_not_a_phone_number(string row)
+    {
+        Assert.Empty(SensitiveText.Find(row, SensitiveKind.Phone));
+    }
+
+    [Theory]
+    [InlineData("+44 7700 900123")]
+    [InlineData("(555) 123-4567")]
+    [InlineData("555.123.4567")]
+    [InlineData("+91 98765 43210")]
+    public void Real_phone_numbers_are_still_found(string phone)
+    {
+        Assert.Single(SensitiveText.Find($"Call {phone} today", SensitiveKind.Phone));
+    }
+
+    [Fact]
+    public void An_IBAN_is_marked_once_not_also_as_a_phone_number()
+    {
+        var found = SensitiveText.Find("Account GB82 WEST 1234 5698 7654 32", SensitiveKind.Phone | SensitiveKind.BankAccount);
+        Assert.Equal([SensitiveKind.BankAccount], found.Select(m => m.Kind));
+    }
+
     [Fact]
     public void Nothing_is_found_when_nothing_is_asked_for()
     {
