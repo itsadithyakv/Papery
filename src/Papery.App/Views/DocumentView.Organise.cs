@@ -299,6 +299,7 @@ public sealed partial class DocumentView
         {
             await ReloadAsync();
             Toaster.Show("Saved", "");
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
 
         if (!_closingTab)
@@ -369,6 +370,7 @@ public sealed partial class DocumentView
         if (await SplitDialog.ShowAsync(_document, XamlRoot, GetWindowHandle?.Invoke() ?? 0) is { Files.Count: > 0 } outcome)
         {
             Toaster.Show(SplitDialog.Describe(outcome), "", "Show", () => Shell.ShowInFolder(outcome.Files[0]));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
     }
 

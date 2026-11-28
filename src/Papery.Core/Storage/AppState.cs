@@ -58,6 +58,28 @@ public sealed class AppSettings
     public int WindowHeight { get; set; }
 
     public bool OpenMaximized { get; set; } = true;
+
+    // ---- Two gentle asks (see Nudges.NudgePolicy): a Store rating after real successes, and being the default PDF app.
+
+    /// <summary>When Papery first ran with these settings (set on first use).</summary>
+    public DateTimeOffset? FirstUsed { get; set; }
+
+    /// <summary>Files saved or made (signed, merged, exported...): the moments someone got what they came for.</summary>
+    public int Successes { get; set; }
+
+    public int RatingAsks { get; set; }
+
+    public DateTimeOffset? RatingAskedAt { get; set; }
+
+    /// <summary>The person rated Papery (or the Store said so): never ask again.</summary>
+    public bool Rated { get; set; }
+
+    /// <summary>PDFs opened in Papery.</summary>
+    public int PdfOpens { get; set; }
+
+    public int DefaultAppOffers { get; set; }
+
+    public DateTimeOffset? DefaultAppOfferedAt { get; set; }
 }
 
 /// <summary>How a file was last viewed, so it reopens at the same page and zoom.</summary>

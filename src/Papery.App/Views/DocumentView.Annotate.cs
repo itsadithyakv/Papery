@@ -666,6 +666,7 @@ public sealed partial class DocumentView
             await ReloadAsync();
             await PreloadAnnotationsAsync(); // the Select tool picks from this list
             Toaster.Show("Saved", "");
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
             if (CommentsPanel.Visibility == Visibility.Visible)
             {
                 await LoadCommentsAsync();

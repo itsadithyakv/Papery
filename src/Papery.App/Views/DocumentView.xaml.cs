@@ -127,6 +127,9 @@ public sealed partial class DocumentView : UserControl
         _ = LoadOutlineAsync();
         OnCurrentPageChanged(); // highlight the opening page's thumbnail
 
+        // A PDF the person chose to open (not one reopened from last time) counts towards the default-app offer.
+        bool offerDefault = !SessionService.IsRestoring && Nudges.PdfOpenedShouldOfferDefault();
+
         if (document.WasRepaired)
         {
             ShowNotice("This file was damaged", "Papery repaired it so you can read it. Your original file has not been changed.", InfoBarSeverity.Warning);
@@ -135,6 +138,10 @@ public sealed partial class DocumentView : UserControl
         {
             // Said now, not after someone has filled in a whole form and pressed Save.
             ShowNotice(why, "You can read and fill it in as usual. Saving makes a new copy you choose where to keep.");
+        }
+        else if (offerDefault)
+        {
+            ShowDefaultAppOffer();
         }
 
         AppServices.ViewState.AddRecent(FilePath);
@@ -169,6 +176,23 @@ public sealed partial class DocumentView : UserControl
             Loaded -= FocusOnce;
             Viewer.FocusPages();
         }
+    }
+
+    /// <summary>
+    /// One calm line above the page, not a pop-up: Papery keeps being opened by hand, so offer to open PDFs
+    /// with it on double-click. Windows decides; this only takes the person to the right Settings page.
+    /// </summary>
+    private void ShowDefaultAppOffer()
+    {
+        Nudges.DefaultAppOffered();
+        ShowNotice("Open PDFs in Papery?", "Make Papery the app that opens PDFs when you double-click them. Windows asks you to choose it in Settings.");
+        var choose = new Button { Content = "Choose in Settings" };
+        choose.Click += (_, _) =>
+        {
+            Notice.IsOpen = false;
+            Guard.Run(Nudges.OpenDefaultAppsSettingsAsync, "Opening Settings");
+        };
+        Notice.ActionButton = choose;
     }
 
     /// <summary>Walks through the viewer's controls with pointer tips. Only ever started by the user.</summary>

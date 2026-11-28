@@ -154,6 +154,31 @@ internal sealed class StoreService
         }
     }
 
+    /// <summary>
+    /// Windows' own "Rate and review" dialog, over the given window. Returns true if the person sent a rating.
+    /// Only Store installs can rate; elsewhere (developer and test builds) nothing is shown.
+    /// </summary>
+    public async Task<bool> RequestRatingAsync(nint ownerWindow)
+    {
+        if (!StoreIds.IsConfigured || _context == null)
+        {
+            Log.Info("Rating not asked: not a Store build");
+            return false;
+        }
+
+        try
+        {
+            var result = await ContextFor(ownerWindow).RequestRateAndReviewAppAsync();
+            Log.Info($"Rating dialog: {result.Status}");
+            return result.Status == StoreRateAndReviewStatus.Succeeded;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Log.Error("The rating dialog couldn't open", ex);
+            return false;
+        }
+    }
+
     private StoreContext ContextFor(nint ownerWindow)
     {
         try

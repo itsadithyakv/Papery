@@ -511,6 +511,7 @@ public sealed partial class DocumentView
         {
             await PdfEngine.Shared.FlattenAsync(new PdfInputFile(FilePath, document.Password), path);
             Toaster.Show($"Saved {Path.GetFileName(path)}", "", "Open", () => OpenFileRequested?.Invoke(this, path));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
         catch (Exception ex) when (ex is PdfEditException or PdfOpenException or IOException or UnauthorizedAccessException)
         {

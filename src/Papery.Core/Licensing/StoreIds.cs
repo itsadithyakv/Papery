@@ -16,6 +16,9 @@ public static class StoreIds
     /// <summary>The add-on's Store ID, e.g. "9NBLGGH4R315".</summary>
     public const string ProAddOnStoreId = "9ND80Q2KJ618";
 
+    /// <summary>Papery's own Store ID (the app, not the add-on): its Store page is https://apps.microsoft.com/detail/9NK2Q07CQH90.</summary>
+    public const string AppStoreId = "9NK2Q07CQH90";
+
     /// <summary>The add-on's Product ID you chose in Partner Center (for reference and logs).</summary>
     public const string ProProductId = "papery_pro";
 

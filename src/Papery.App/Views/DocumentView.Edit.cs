@@ -575,6 +575,7 @@ public sealed partial class DocumentView
                     () => RestoreFileAsync(earlier, passwordBefore),
                     () => RestoreFileAsync(later, passwordNow));
                 Toaster.Show(done, glyph, "Undo", () => Guard.Run(UndoAnnotationAsync, "Undo"));
+                Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
             }
             else
             {
@@ -582,6 +583,7 @@ public sealed partial class DocumentView
                 _annotationRedo.Clear();
                 UpdateAnnotateButtons();
                 Toaster.Show(done, glyph);
+                Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
             }
 
             return true;

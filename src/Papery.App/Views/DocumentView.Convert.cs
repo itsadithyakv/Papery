@@ -72,6 +72,7 @@ public sealed partial class DocumentView
         {
             string saved = choice.Pages.Count == 1 ? "Page saved" : $"{choice.Pages.Count:N0} pages saved";
             Toaster.Show(saved, "", "Open folder", () => _ = Windows.System.Launcher.LaunchFolderPathAsync(folder));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
     }
 

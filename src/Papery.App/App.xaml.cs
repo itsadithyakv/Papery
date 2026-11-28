@@ -63,6 +63,7 @@ public partial class App : Application
     {
         try
         {
+            Nudges.NoteFirstUse(); // so a rating is never asked for on the first day
             await SessionService.RestoreAsync(window);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

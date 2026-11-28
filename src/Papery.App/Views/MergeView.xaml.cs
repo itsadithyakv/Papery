@@ -266,6 +266,7 @@ public sealed partial class MergeView : UserControl
             var result = await PdfEngine.Shared.ComposeAsync(request, output, new Progress<double>(v => BusyProgress.Value = v), cts.Token);
             string message = $"Merged into {System.IO.Path.GetFileName(output)}";
             Toaster.Show(result.BookmarksSkipped ? message + " (without bookmarks)" : message, "", "Open", () => OpenRequested?.Invoke(this, output));
+            Nudges.Succeeded(GetWindowHandle());
         }
         catch (OperationCanceledException)
         {

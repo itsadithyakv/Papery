@@ -92,7 +92,7 @@ All verified on screen in the dev copy (Papery.Dev) unless noted.
 | # | What | Why | Size |
 |---|---|---|---|
 | 1 | **Decide on free signing, then ship 1.0.7.0** (`tools/Build-StoreUpload.ps1`, upload, paste the new listing and the 10 images from `branding/store-screenshots/`) | Nothing reaches buyers until it's uploaded. Free signing is a business decision I made overnight: it's one line to revert in `ToolCatalog.cs` (`"sign"` → `IsPro: true`) | S |
-| 2 | Replace the README's Store search link with the real product URL (Partner Center › Product identity) | A direct link converts better than a search | S |
+| 2 | ~~Replace the README's Store search link with the real product URL~~ Done: apps.microsoft.com/detail/9NK2Q07CQH90 | | |
 | 3 | Touch and pen for tools and links (`PdfViewer.Interaction.cs:170`, `:209`) | Surface and tablet users can't sign with a finger | M |
 | 4 | Visible "Find in document" box and one Save button (DESIGN.md steps 4–5) | Discoverability; fewer filled buttons fighting for attention | M |
 | 5 | Make the tools pane contextual (DESIGN.md step 2) | Acrobat's best idea: options beside the page instead of in flyouts | L |
@@ -101,6 +101,11 @@ All verified on screen in the dev copy (Papery.Dev) unless noted.
 | 8 | Split `DocumentView` into per-mode controllers that own their state | The root cause of the mode leaks | L |
 | 9 | Outlook drag-and-drop (FileGroupDescriptor); saving annotations without a full reload; interruptible rendering | Large-file and email workflows | M–L |
 | 10 | Consider renaming to "Papery: PDF Reader, Sign & Edit" | The current name is fine now that signing is free; "Reader" is what people search for | S |
+
+## Added after the review
+
+- **A Store rating, asked rarely and at the right moment**: Windows' own rating dialog after the third file saved or made (signed, merged, exported...), not in the first two days, at most twice, four months apart, never again after rating. Rules in `Papery.Core/Nudges/NudgePolicy.cs`, with tests.
+- **An offer to open PDFs with Papery by default**: one calm line above the page when someone opens their third PDF and Papery isn't the default, with a button to the right Settings page (apps can't make themselves the default). At most twice, three weeks apart; restored tabs don't count. Also in Ctrl+K as "Make Papery the default PDF app".
 
 ## Not verified
 

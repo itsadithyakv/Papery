@@ -261,6 +261,7 @@ public sealed partial class DocumentView
         if (done && rows > 0)
         {
             Toaster.Show($"Saved {rows:N0} rows. Check the numbers against the PDF", "\uE80A", "Show", () => Shell.ShowInFolder(output));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
             return;
         }
 
@@ -356,6 +357,7 @@ public sealed partial class DocumentView
         if (done)
         {
             Toaster.Show("Saved. Tables and columns may need tidying", "", "Show", () => Shell.ShowInFolder(output));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
         else
         {
@@ -705,6 +707,7 @@ public sealed partial class DocumentView
         await ReloadAsync();
         UpdateAnnotateButtons();
         Toaster.Show("Saved as a copy. You're now working on the copy", "");
+        Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         return true;
     }
 

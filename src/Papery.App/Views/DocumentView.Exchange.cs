@@ -137,6 +137,7 @@ public sealed partial class DocumentView
         if (done)
         {
             Toaster.Show("Saved. Text on each slide can be edited", "", "Show", () => Shell.ShowInFolder(output));
+            Nudges.Succeeded(GetWindowHandle?.Invoke() ?? 0);
         }
         else
         {

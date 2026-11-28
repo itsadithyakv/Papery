@@ -5,7 +5,7 @@
 <p align="center"><b>Sign and fill in PDFs for free.</b> Every other tool for one payment. No subscription, no ads, no account, no cloud.</p>
 
 <p align="center">
-  <a href="https://apps.microsoft.com/search?query=Papery%20PDF%20Editor%20Merge%20Sign"><b>Get Papery from the Microsoft Store</b></a>
+  <a href="https://apps.microsoft.com/detail/9NK2Q07CQH90"><b>Get Papery from the Microsoft Store</b></a>
 </p>
 
 ![Sign it. Send it.](branding/store-screenshots/01-sign.png)

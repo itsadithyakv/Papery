@@ -47,6 +47,9 @@ internal static class SessionService
         AppServices.ViewState.SetSession(window.Documents.Select(d => d.FilePath).Where(IsTheirFile), window.SelectedDocument?.FilePath);
     }
 
+    /// <summary>True while last time's tabs are being reopened (those aren't files the person chose just now).</summary>
+    internal static bool IsRestoring => _restoring;
+
     /// <summary>Opens last time's PDFs in <paramref name="window"/>. Files that have gone are skipped without a word.</summary>
     public static async Task RestoreAsync(MainWindow window)
     {

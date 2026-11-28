@@ -856,6 +856,7 @@ public sealed partial class MainWindow : Window
         new("Settings", "", ShowSettings, "Ctrl+,", "options preferences theme dark"),
         new("Help and keyboard shortcuts", "", ShowHelp, "F1", "keys tips how"),
         new("Tour of the home screen", "", StartHomeTour, Keywords: "help tutorial guide learn"),
+        new("Make Papery the default PDF app", "", () => Guard.Run(Nudges.OpenDefaultAppsSettingsAsync, "Opening Settings"), Keywords: "default open with double click always associate"),
     ];
 
     private void OnHelpShortcut(KeyboardAccelerator s, KeyboardAcceleratorInvokedEventArgs a) { StopPresenting(); ShowHelp(); a.Handled = true; }
