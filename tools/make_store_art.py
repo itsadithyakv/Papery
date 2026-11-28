@@ -164,25 +164,6 @@ def slide(name, shot, theme, text, accent, below, look):
 
 # ---------------------------------------------------------------- the hero
 
-def flourish(img, x0, x1, y, colour):
-    """A quick pen stroke under a word: thin at the ends, full in the middle, lifting a little as it leaves."""
-    s = 2
-    span = x1 - x0
-    w, h = round(span) + 240, 260
-    layer = Image.new('L', (w * s, h * s), 0)
-    d = ImageDraw.Draw(layer)
-    p0, p1, p2, p3 = (60, 150), (60 + span * 0.3, 96), (60 + span * 0.72, 92), (60 + span + 90, 132)
-    n = 900
-    for i in range(n + 1):
-        t = i / n
-        m = 1 - t
-        px = m ** 3 * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t ** 3 * p3[0]
-        py = m ** 3 * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t ** 3 * p3[1]
-        r = 5 + 15 * (4 * t * m) ** 0.8
-        d.ellipse(((px - r) * s, (py - r) * s, (px + r) * s, (py + r) * s), fill=255)
-    img.paste(colour, (round(x0) - 60, round(y) - 120), layer.resize((w, h), Image.LANCZOS))
-
-
 def hero():
     """Image one: the promise, big, beside a real contract that has just been signed and dated."""
     img = deep_sky()
@@ -202,8 +183,6 @@ def hero():
     big = font(272, 'Bold Display')
     draw.text((left - 8, 900), 'Sign PDFs', font=big, fill=WHITE, anchor='ls')
     draw.text((left - 8, 1230), 'for free.', font=big, fill=WHITE, anchor='ls')
-    fx = left - 8 + draw.textlength('for ', font=big)
-    flourish(img, fx, fx + draw.textlength('free', font=big), 1300, (190, 230, 255))
 
     line = font(78, 'Regular')
     soft = (232, 244, 255)
