@@ -15,12 +15,16 @@ Sign and fill in PDFs for free. Unlock every other tool with one payment. No sub
 
 Papery is a fast, calm PDF app for Windows. It opens big files quickly, stays out of your way, and works entirely on your PC. There's no account, no cloud and no ads, and your files never leave your computer.
 
+Every tool is one click away in the tools pane beside your page: find it by name, or by an everyday word like "smaller" or "signature". Papery works the way you do, with a mouse, a keyboard, a pen or your finger.
+
 FREE, FOREVER
 • Read, search and print PDFs, with tabs, thumbnails, bookmarks, and dark and sepia reading modes
 • Sign PDFs: draw, type or import your signature and place it anywhere
 • Fill in any form, even a printed one: type text, tick boxes, add dates and your initials
 • Highlight text and add sticky notes
 • Present a PDF full screen, with clicker keys, a black screen and a second screen
+• Touch and pen: sign or tick with a finger, pinch to zoom, double-tap to zoom in, and write with a pen
+• Go back to where you were after following a link, with Alt+Left or your mouse's back button
 • Copy part of a page as a picture with Snapshot
 • See and save files attached to a PDF, and hear pages read aloud
 • Share a PDF straight to Mail, Teams, WhatsApp and other apps
@@ -56,27 +60,29 @@ A fresh look, and signing is free
 • Signing and filling in forms is now free: signature, initials, text, ticks and dates
 • A new, calmer design in sky blue, with a new icon
 • A tools pane beside your document: find any tool by name, or by an everyday word like "smaller"
-• A new home screen with your recent files first and a search box that understands what you want to do
-• A rebuilt slide show: sharp slides, clicker keys, black or white screen, type a number to jump, end screen, and a button to move to a projector
-• Opening an email attachment now tells you straight away that saving makes a copy
-• Toolbars fit half-width windows, and the sidebar steps aside when space is short
-• Fixes: the page number now follows single-page view and restored tabs
+• A new home screen with your recent files first and a search that knows what you mean
+• Touch and pen: sign, tick and draw with a finger, pinch to zoom, double-tap to zoom in, tap links
+• Back and Forward after following a link (Alt+Left, Alt+Right, or your mouse's side buttons)
+• Middle-click a tab to close it, Ctrl+Shift+T to reopen it, and paste copied PDFs to open them
+• A rebuilt slide show: sharp slides, clicker keys, black or white screen, type a number to jump, and a button to move to a projector
+• Opening an email attachment tells you straight away that saving makes a copy
+• Redaction no longer mistakes prices in a table for phone numbers
+• Toolbars fit half-width windows, and panels step aside when space is short
 
 ## Product features (up to 20, limit 200 each)
 Sign PDFs and fill in any form for free, even printed ones
+Find any tool by name in the tools pane beside your page
+Works with touch and pen: sign with a finger, pinch to zoom
 Free PDF reader with tabs, thumbnails, search, bookmarks and dark mode
 Highlight text, add sticky notes and present full screen for free
-Opens very large PDFs quickly
 One payment unlocks every tool: no subscription, ever
 Merge, split and reorder pages; remove blank pages and sort double-sided scans
 Add text, pictures, page numbers, watermarks and Bates numbers
-Sign by drawing, typing or importing your signature
 Create and fill form fields, and flatten forms
 PDF to Word, Excel, PowerPoint, images or text
 Scan to PDF from a scanner or camera, and make scans searchable offline
 Compress PDFs, or fit them under a size you choose
 Turn web pages, text files and what you copy into PDFs
-Check digital signatures on PDFs you receive
 Share PDFs, and swap comments and form answers with other apps
 Clean up scans with filters: whiter paper, darker text, no shadows
 Password-protect with AES-256
@@ -118,7 +124,7 @@ https://github.com/itsadithyakv/itsadithyakv.github.io/issues
 Title: Papery Pro
 
 Description (limit 200):
-Unlock every tool in Papery with one payment: merge, edit, sign, filters, OCR, compress, protect and redact. No subscription, ever. Works on all your Windows PCs.
+Unlock every tool in Papery with one payment: merge, edit, convert, OCR, compress, filters, protect and redact. No subscription, ever. Works on all your Windows PCs.
 
 Keywords: pdf, pro, unlock, editor
 
@@ -132,4 +138,4 @@ Settings: Product ID `papery_pro`, type Durable, Product lifetime Forever, price
 
 Paste into Submission options › Notes for certification:
 
-Papery is free. The Papery Pro add-on (product ID papery_pro, Durable, $9.99, one time) unlocks tools marked with a small lock. To test: open any PDF, choose Organise (or any locked tool), and the unlock screen appears with the Store price. There's no account, and nothing is sent anywhere except the Store's own purchase check. The Get help and Privacy policy links in Settings open the browser only when clicked. The app declares the webcam capability only for Scan to PDF's camera option, which runs only if the person chooses it. runFullTrust is needed because it's a WinUI 3 desktop app that also runs a bundled PDF tool (QPDF) for compressing and protecting files.
+Papery is free, including signing and filling in forms. The Papery Pro add-on (product ID papery_pro, Durable, $9.99, one time) unlocks the tools marked "Pro". To test: open any PDF, choose Organise (or any tool marked Pro), and the unlock screen appears with the Store price. There's no account, and nothing is sent anywhere except the Store's own purchase check. The Get help and Privacy policy links in Settings open the browser only when clicked. The app declares the webcam capability only for Scan to PDF's camera option, which runs only if the person chooses it. runFullTrust is needed because it's a WinUI 3 desktop app that also runs a bundled PDF tool (QPDF) for compressing and protecting files.
