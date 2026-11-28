@@ -646,6 +646,22 @@ public sealed partial class MainWindow : Window
         };
         Root.KeyboardAccelerators.Add(reopen);
 
+        // F5 presents whatever has focus: right after clicking a tab, focus is on the tab strip, outside the document,
+        // where the document's own F5 never heard it. (While presenting, the slide show handles keys itself.)
+        foreach (var (modifiers, fromStart) in new[] { (Windows.System.VirtualKeyModifiers.None, false), (Windows.System.VirtualKeyModifiers.Shift, true) })
+        {
+            var present = new KeyboardAccelerator { Key = Windows.System.VirtualKey.F5, Modifiers = modifiers };
+            present.Invoked += (_, a) =>
+            {
+                if (SelectedDocument is { IsPresenting: false } document)
+                {
+                    document.EnterPresentation(fromStart);
+                    a.Handled = true;
+                }
+            };
+            Root.KeyboardAccelerators.Add(present);
+        }
+
         var paste = new KeyboardAccelerator { Key = Windows.System.VirtualKey.V, Modifiers = Windows.System.VirtualKeyModifiers.Control };
         paste.Invoked += OnPasteShortcut;
         Root.KeyboardAccelerators.Add(paste);
