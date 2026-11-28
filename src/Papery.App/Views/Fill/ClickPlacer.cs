@@ -11,7 +11,7 @@ internal sealed class ClickPlacer(Action<int, PagePoint, PagePoint> placed) : IP
 {
     private readonly Rectangle _preview = new()
     {
-        Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0xE5, 0x53, 0x3D)),
+        Stroke = new SolidColorBrush(Windows.UI.Color.FromArgb(255, 0x1F, 0x9C, 0xF0)), // brand sky
         StrokeThickness = 1.5,
         StrokeDashArray = [3, 2],
     };
@@ -38,6 +38,12 @@ internal sealed class ClickPlacer(Action<int, PagePoint, PagePoint> placed) : IP
         Canvas.SetTop(_preview, Math.Min(_start.Y, input.Point.Y) * input.Height);
         _preview.Width = Math.Abs(input.Point.X - _start.X) * input.Width;
         _preview.Height = Math.Abs(input.Point.Y - _start.Y) * input.Height;
+    }
+
+    public void Cancel()
+    {
+        (_preview.Parent as Panel)?.Children.Remove(_preview);
+        _page = -1;
     }
 
     public void Release(PageToolInput input)

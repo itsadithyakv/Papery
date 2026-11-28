@@ -10,7 +10,7 @@ namespace Papery.Controls;
 /// <param name="Layer">A canvas over the page for live previews, in page-sized pixels.</param>
 public sealed record PageToolInput(int Page, PagePoint Point, Canvas Layer, double Width, double Height);
 
-/// <summary>Something that takes over the mouse or pen on the pages (the Annotate tools).</summary>
+/// <summary>Something that takes over the mouse, pen or a finger on the pages (the Annotate and Fill tools).</summary>
 public interface IPageTool
 {
     void Press(PageToolInput input);
@@ -18,6 +18,11 @@ public interface IPageTool
     void Move(PageToolInput input);
 
     void Release(PageToolInput input);
+
+    /// <summary>Drops an unfinished stroke, e.g. when a second finger lands to pan or zoom instead.</summary>
+    void Cancel()
+    {
+    }
 }
 
 /// <summary>A page came on screen, with the layer that form controls go on.</summary>
@@ -29,7 +34,7 @@ public sealed partial class PdfViewer
     private IPageTool? _tool;
     private PageVisual? _toolVisual;
 
-    /// <summary>While set, presses and drags on pages go to this tool (touch still scrolls).</summary>
+    /// <summary>While set, presses and drags on pages go to this tool: mouse, pen and one finger (two fingers still pan and zoom).</summary>
     public IPageTool? Tool
     {
         get => _tool;
@@ -37,11 +42,22 @@ public sealed partial class PdfViewer
         {
             _tool = value;
             ClearSelection();
+            UpdateTouchMode();
         }
     }
 
     /// <summary>While on, dragging across text selects it as usual and then raises <see cref="TextMarked"/>.</summary>
-    public bool MarkTextOnSelect { get; set; }
+    public bool MarkTextOnSelect
+    {
+        get => _markTextOnSelect;
+        set
+        {
+            _markTextOnSelect = value;
+            UpdateTouchMode();
+        }
+    }
+
+    private bool _markTextOnSelect;
 
     /// <summary>Text was dragged across while <see cref="MarkTextOnSelect"/> is on.</summary>
     public event EventHandler<PdfTextSelection>? TextMarked;

@@ -174,6 +174,29 @@ public sealed partial class PdfDocument
         static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c is '\'' or '-' or '_';
     }
 
+    /// <summary>Selects the line of text around a character (for triple-click).</summary>
+    public async Task<PdfTextSelection> GetLineSelectionAsync(int pageIndex, int charIndex, CancellationToken cancellationToken = default)
+    {
+        string text = await GetPageTextAsync(pageIndex, PdfWorkPriority.Visible, cancellationToken).ConfigureAwait(false);
+        if (charIndex < 0 || charIndex >= text.Length)
+        {
+            return new PdfTextSelection(pageIndex, 0, 0, string.Empty, []);
+        }
+
+        int start = charIndex, end = charIndex;
+        while (start > 0 && text[start - 1] is not ('\r' or '\n'))
+        {
+            start--;
+        }
+
+        while (end < text.Length - 1 && text[end + 1] is not ('\r' or '\n'))
+        {
+            end++;
+        }
+
+        return await GetSelectionAsync(pageIndex, start, end, cancellationToken).ConfigureAwait(false);
+    }
+
     private nint GetTextPage(int pageIndex)
     {
         if (_textPageIndex == pageIndex && _textPage != 0)

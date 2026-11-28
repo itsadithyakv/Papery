@@ -94,6 +94,7 @@ public sealed partial class PdfViewer : UserControl
         };
         ActualThemeChanged += (_, _) => UpdateCanvasBackground();
         InitializeInteraction();
+        InitializeTouchAndMouse();
     }
 
     /// <summary>Raised when the page in the middle of the view changes. Argument: zero-based page.</summary>
@@ -119,6 +120,9 @@ public sealed partial class PdfViewer : UserControl
     {
         ClearVisuals();
         ClearCaches();
+        _back.Clear();
+        _forward.Clear();
+        _historyReady = false;
         _document = document;
         _viewMode = viewMode;
         _readingMode = readingMode;
@@ -146,6 +150,7 @@ public sealed partial class PdfViewer : UserControl
             GoToPage(_currentPage);
             UpdateVisibleRange(settled: true);
             CurrentPageChanged?.Invoke(this, _currentPage); // a tab opened in the background: tell the page box where it landed
+            _historyReady = true; // from now on, jumps can be retraced with Back
         }
 
         if (_scroll.ViewportWidth > 0)
@@ -246,6 +251,14 @@ public sealed partial class PdfViewer : UserControl
 
         pageIndex = Math.Clamp(pageIndex, 0, _document.PageCount - 1);
         int previous = _currentPage;
+
+        // A jump (link, bookmark, search result, page number, thumbnail) can be retraced with Back.
+        // Turning one page isn't a jump.
+        if (_historyReady && !_retracing && Math.Abs(pageIndex - previous) > 1 && Here() is { } here)
+        {
+            Remember(_back, here);
+            _forward.Clear();
+        }
         if (_viewMode == ViewMode.SinglePage && (_layout == null || _layout[pageIndex] == null))
         {
             _currentPage = pageIndex;
@@ -282,6 +295,66 @@ public sealed partial class PdfViewer : UserControl
         {
             CurrentPageChanged?.Invoke(this, pageIndex);
         }
+    }
+
+    // ---------------------------------------------------------------- back and forward
+
+    private const int MaxHistory = 50;
+    private readonly LinkedList<(int Page, double Fraction)> _back = new();
+    private readonly LinkedList<(int Page, double Fraction)> _forward = new();
+    private bool _historyReady;
+    private bool _retracing;
+
+    public bool CanGoBack => _back.Count > 0;
+
+    public bool CanGoForward => _forward.Count > 0;
+
+    /// <summary>Back to where you were before the last jump (Alt+Left, the mouse's back button).</summary>
+    public void GoBack() => Retrace(_back, _forward);
+
+    /// <summary>Undoes a Back (Alt+Right, the mouse's forward button).</summary>
+    public void GoForward() => Retrace(_forward, _back);
+
+    private static void Remember(LinkedList<(int Page, double Fraction)> list, (int Page, double Fraction) place)
+    {
+        list.AddLast(place);
+        if (list.Count > MaxHistory)
+        {
+            list.RemoveFirst();
+        }
+    }
+
+    private void Retrace(LinkedList<(int Page, double Fraction)> from, LinkedList<(int Page, double Fraction)> to)
+    {
+        if (from.Last is not { } last || Here() is not { } here)
+        {
+            return;
+        }
+
+        Remember(to, here);
+        from.RemoveLast();
+        _retracing = true;
+        try
+        {
+            GoToPage(last.Value.Page, last.Value.Fraction);
+        }
+        finally
+        {
+            _retracing = false;
+        }
+    }
+
+    /// <summary>The page at the top of the view, and how far down it the view is.</summary>
+    private (int Page, double Fraction)? Here()
+    {
+        if (_layout?[_currentPage] is not { } rect || rect.Height <= 0)
+        {
+            return null;
+        }
+
+        double top = _scroll.VerticalOffset / Math.Max(0.01, _scroll.ZoomFactor);
+        double fraction = Math.Clamp((top - rect.Y + 24) / rect.Height, 0, 1); // GoToPage puts that point 24 px below the top
+        return (_currentPage, fraction);
     }
 
     // Single page view only lays out the current page, so it steps by page number instead of by row.

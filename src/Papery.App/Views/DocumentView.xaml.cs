@@ -69,6 +69,10 @@ public sealed partial class DocumentView : UserControl
 
         AddAccelerator(VirtualKey.F5, VirtualKeyModifiers.Shift, (_, a) => { EnterPresentation(fromStart: true); a.Handled = true; });
 
+        // Back to where you were before following a link, bookmark or search result (and forward again), like a browser.
+        AddAccelerator(VirtualKey.Left, VirtualKeyModifiers.Menu, (_, a) => { Viewer.GoBack(); a.Handled = true; });
+        AddAccelerator(VirtualKey.Right, VirtualKeyModifiers.Menu, (_, a) => { Viewer.GoForward(); a.Handled = true; });
+
         // The slide show is its own surface; it handles every key itself while it's up.
         Slides.ExitRequested += (_, _) => ExitPresentation();
         Slides.LinkActivated += (_, link) => _ = OnLinkClickedAsync(link);

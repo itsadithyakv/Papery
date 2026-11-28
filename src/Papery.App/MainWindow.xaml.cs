@@ -54,6 +54,7 @@ public sealed partial class MainWindow : Window
             }
         };
         Root.SizeChanged += (_, _) => UpdateCaptionInset();
+        AddBrowserHabits();
 
         if (withHomeTab)
         {
@@ -595,6 +596,7 @@ public sealed partial class MainWindow : Window
             }
 
             await view.CloseAsync();
+            _closedFiles.Push(view.FilePath); // Ctrl+Shift+T brings it back
         }
         else if (tab.Content is MergeView merge)
         {
@@ -621,6 +623,90 @@ public sealed partial class MainWindow : Window
     }
 
     private void OnAddTabClick(TabView sender, object args) => AddHomeTab();
+
+    // ================================================================= habits from browsers and Explorer
+
+    private readonly Stack<string> _closedFiles = new();
+
+    /// <summary>
+    /// What people do without thinking in a browser or File Explorer, so Papery works the same way:
+    /// middle-click a tab to close it, Ctrl+Shift+T to reopen the last closed one, Ctrl+V to open PDFs
+    /// copied in Explorer or an email.
+    /// </summary>
+    private void AddBrowserHabits()
+    {
+        Tabs.AddHandler(UIElement.PointerReleasedEvent, new PointerEventHandler(OnTabsPointerReleased), handledEventsToo: true);
+
+        var reopen = new KeyboardAccelerator { Key = Windows.System.VirtualKey.T, Modifiers = Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift };
+        reopen.Invoked += (_, a) =>
+        {
+            a.Handled = true;
+            StopPresenting();
+            ReopenClosedTab();
+        };
+        Root.KeyboardAccelerators.Add(reopen);
+
+        var paste = new KeyboardAccelerator { Key = Windows.System.VirtualKey.V, Modifiers = Windows.System.VirtualKeyModifiers.Control };
+        paste.Invoked += OnPasteShortcut;
+        Root.KeyboardAccelerators.Add(paste);
+    }
+
+    private void OnTabsPointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.GetCurrentPoint(Tabs).Properties.PointerUpdateKind != Microsoft.UI.Input.PointerUpdateKind.MiddleButtonReleased)
+        {
+            return;
+        }
+
+        for (var element = e.OriginalSource as DependencyObject; element != null; element = VisualTreeHelper.GetParent(element))
+        {
+            if (element is TabViewItem tab)
+            {
+                e.Handled = true;
+                StopPresenting();
+                _ = CloseTabAsync(tab);
+                return;
+            }
+        }
+    }
+
+    private void ReopenClosedTab()
+    {
+        while (_closedFiles.Count > 0)
+        {
+            string path = _closedFiles.Pop();
+            if (File.Exists(path))
+            {
+                _ = OpenFilesAsync([path]);
+                return;
+            }
+        }
+    }
+
+    /// <summary>Ctrl+V with PDF files on the clipboard (copied in File Explorer or an email) opens them. Text boxes keep their own paste.</summary>
+    private void OnPasteShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs a)
+    {
+        if (FocusManager.GetFocusedElement(Root.XamlRoot) is TextBox or PasswordBox or RichEditBox or AutoSuggestBox)
+        {
+            return;
+        }
+
+        var content = Windows.ApplicationModel.DataTransfer.Clipboard.GetContent();
+        if (!content.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems))
+        {
+            return;
+        }
+
+        a.Handled = true;
+        Guard.Run(async () =>
+        {
+            var pdfs = (await content.GetStorageItemsAsync()).Select(i => i.Path).Where(DropFiles.IsPdf).ToList();
+            if (pdfs.Count > 0)
+            {
+                await OpenFilesAsync(pdfs);
+            }
+        }, "Opening what you pasted");
+    }
 
     private void OnTabCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs args) => _ = CloseTabAsync(args.Tab);
 
@@ -760,7 +846,9 @@ public sealed partial class MainWindow : Window
             view.HasOtherScreen = Microsoft.UI.Windowing.DisplayArea.FindAll().Count > 1;
         }
 
-        var strip = FindByName(Tabs, "TabContainerGrid");
+        // The whole strip row goes, not just the tabs: its footer (the window's drag area) kept the row open,
+        // which left a band of window colour across the top of every slide.
+        var strip = StripRow() ?? FindByName(Tabs, "TabContainerGrid");
         if (strip != null)
         {
             strip.Visibility = enter ? Visibility.Collapsed : Visibility.Visible;
@@ -770,10 +858,40 @@ public sealed partial class MainWindow : Window
             Tabs.Margin = enter ? new Thickness(0, -48, 0, 0) : default; // fallback: slide the strip off-screen
         }
 
+        // Behind the slide show is black, never the window colour.
+        if (enter)
+        {
+            _rootBackground = Root.Background;
+            Root.Background = new SolidColorBrush(Colors.Black);
+        }
+        else if (_rootBackground != null)
+        {
+            Root.Background = _rootBackground;
+            _rootBackground = null;
+        }
+
+        // Drawing into the title bar leaves a one-pixel strip along the top for resizing, which full screen
+        // showed as a light line above every slide. Plain window while presenting; our title bar again after.
+        if (enter)
+        {
+            ExtendsContentIntoTitleBar = false;
+        }
+
         AppWindow.SetPresenter(enter ? AppWindowPresenterKind.FullScreen : AppWindowPresenterKind.Overlapped);
+        if (!enter)
+        {
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(DragRegion);
+        }
     }
 
+    private readonly List<(DependencyObject Element, DependencyProperty Property, Thickness Was)> _hiddenBorders = [];
+
+    private Brush? _rootBackground;
+
     private DocumentView? _presentingView;
+
+
 
     /// <summary>
     /// Ends a slide show before anything that would change what the full-screen window shows
@@ -807,6 +925,25 @@ public sealed partial class MainWindow : Window
         AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
         AppWindow.Move(new Windows.Graphics.PointInt32(next.WorkArea.X + 40, next.WorkArea.Y + 40));
         AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+    }
+
+    /// <summary>The top-level part of the TabView's template that holds the tab strip, found from the drag area inside it.</summary>
+    private FrameworkElement? StripRow()
+    {
+        if (VisualTreeHelper.GetChildrenCount(Tabs) == 0 || VisualTreeHelper.GetChild(Tabs, 0) is not DependencyObject templateRoot)
+        {
+            return null;
+        }
+
+        for (DependencyObject? element = DragRegion; element != null; element = VisualTreeHelper.GetParent(element))
+        {
+            if (VisualTreeHelper.GetParent(element) == templateRoot)
+            {
+                return element as FrameworkElement;
+            }
+        }
+
+        return null;
     }
 
     private static FrameworkElement? FindByName(DependencyObject root, string name)

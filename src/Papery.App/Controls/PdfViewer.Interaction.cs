@@ -167,14 +167,27 @@ public sealed partial class PdfViewer
     {
         var visual = (PageVisual)sender;
         var point = e.GetCurrentPoint(visual);
-        if (_document == null || point.PointerDeviceType == PointerDeviceType.Touch || !point.Properties.IsLeftButtonPressed)
+        if (NoteTouchPressed(e))
         {
-            return; // touch scrolls; right-click opens the context menu
+            return; // a second finger: pan and zoom, not draw
+        }
+
+        bool touch = point.PointerDeviceType == PointerDeviceType.Touch;
+        if (_document == null || (touch && !TouchGoesToTool) || !point.Properties.IsLeftButtonPressed)
+        {
+            return; // a finger scrolls (taps and holds are handled in PdfViewer.Touch.cs); right-click opens the context menu
         }
 
         _scroll.Focus(FocusState.Pointer);
         if (ToolPressed(visual, e))
         {
+            return;
+        }
+
+        if (!touch && IsTripleClick(visual, point.Position))
+        {
+            e.Handled = true;
+            await SelectLineAsync(visual, point.Position);
             return;
         }
 
@@ -206,7 +219,7 @@ public sealed partial class PdfViewer
     {
         var visual = (PageVisual)sender;
         var point = e.GetCurrentPoint(visual);
-        if (_document == null || point.PointerDeviceType == PointerDeviceType.Touch)
+        if (_document == null || _twoFingers || (point.PointerDeviceType == PointerDeviceType.Touch && !TouchGoesToTool))
         {
             return;
         }
@@ -272,6 +285,18 @@ public sealed partial class PdfViewer
             return;
         }
 
+        if (e.PointerDeviceType == PointerDeviceType.Touch)
+        {
+            if (!TouchGoesToTool)
+            {
+                ToggleTouchZoom(e.GetPosition(_scroll)); // a finger double-tap zooms, as everywhere on a touch screen
+            }
+
+            return;
+        }
+
+        _lastDoubleClick = (DateTime.UtcNow, visual, e.GetPosition(visual));
+
         var (x, y) = Normalize(visual, e.GetPosition(visual));
         try
         {
@@ -279,6 +304,22 @@ public sealed partial class PdfViewer
             if (index >= 0 && _document is { } open)
             {
                 SetSelection(await open.GetWordAtAsync(visual.PageIndex, index));
+            }
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or InvalidDataException)
+        {
+        }
+    }
+
+    private async Task SelectLineAsync(PageVisual visual, Point at)
+    {
+        var (x, y) = Normalize(visual, at);
+        try
+        {
+            int index = _document is { } doc ? await doc.GetCharIndexAtAsync(visual.PageIndex, x, y) : -1;
+            if (index >= 0 && _document is { } open)
+            {
+                SetSelection(await open.GetLineSelectionAsync(visual.PageIndex, index));
             }
         }
         catch (Exception ex) when (ex is ObjectDisposedException or InvalidDataException)

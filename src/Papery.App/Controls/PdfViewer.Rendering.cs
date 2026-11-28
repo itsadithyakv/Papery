@@ -82,6 +82,7 @@ public sealed partial class PdfViewer
     {
         var visual = new PageVisual();
         AttachPointerHandlers(visual);
+        AttachTouchHandlers(visual);
         return visual;
     }
 
